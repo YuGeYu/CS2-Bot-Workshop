@@ -1,0 +1,37 @@
+{
+  "version": "3.8.3",
+  "archiveSha256": "a85ec87aad9465d53514ed161e08a8d232b0634abd56be142fd05847776649a3",
+  "archiveBytes": 85258,
+  "sourceSha256": "36b1f715f08d337dc029dcb3e7e1a6f519ef31e6085d885b52371a21f776d546",
+  "sourceUrl": "https://github.com/ianlucas/cs2-css-inventory-simulator/tree/v3.8.3",
+  "files": [
+    {
+      "path": "addons/counterstrikesharp/gamedata/inventory-simulator.json",
+      "sha256": "9ca3aee6d8a6c9b68f6a65e60392cf24edcbb10a3b6505fc4685c9217f195367"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/InventorySimulator/InventorySimulator.deps.json",
+      "sha256": "7f979233d0c54bd09c73663dd717628a7fade465ded20ccdedb6e6b61ed9bf4d"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/InventorySimulator/InventorySimulator.dll",
+      "sha256": "ba22d73ee59c7c194bab817631d55ca45448a0e38aee3dd891a453c25442ee66"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/InventorySimulator/InventorySimulator.pdb",
+      "sha256": "4181171aae083a8ac73c3f93eea44b460f6e08a989023672637b120530e025d4"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/InventorySimulator/lang/en.json",
+      "sha256": "2a97299d5e627339a4e88cc7214e1ae0011dceba9296944a89768a1f84cd433b"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/InventorySimulator/lang/pt-BR.json",
+      "sha256": "f04273f5c7e94c31c778590332949700633a51daf8c07f81df4931014dbb293d"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/InventorySimulator/lang/zh-Hans.json",
+      "sha256": "c177f2c235504c6f6ca2a4c1322dfc7278a3707eb7d1ee3baae46a05999c20a3"
+    }
+  ]
+}

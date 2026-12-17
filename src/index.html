@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" />
+    <link rel="icon" href="./app-icon.png" />
+    <title>CS2人机工坊</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./spectrum.css" />
+    <link rel="stylesheet" href="./xcmusic.css" />
+    <link rel="stylesheet" href="./bilidesk.css" />
+    <link rel="stylesheet" href="./player-tools.css" />
+    <link rel="stylesheet" href="./airlight.css" />
+    <link rel="stylesheet" href="./web-extensions.css" />
+    <link rel="stylesheet" href="./app-update.css" />
+    <link rel="stylesheet" href="./offline-mode.css" />
+    <link rel="stylesheet" href="./enamel.css" />
+    <link rel="stylesheet" href="./notebook/notebook.css" />
+    <link rel="stylesheet" href="./notebook/notebook-ui.css" />
+    <link rel="stylesheet" href="./notebook/notebook-icons.css" />
+    <link rel="stylesheet" href="./notebook/rain-notebook.css" />
+    <style>:root:root body :is(.brand-mark,.new-tab-mark,.auth-emblem){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}</style>
+  <link rel="stylesheet" href="./workbench.css" />
+    <link rel="stylesheet" href="./flat.css" />
+  </head>
+  <body>
+    <main class="app-shell" id="appShell" aria-label="CS2人机工坊">
+      <section class="scene-stage" id="sceneStage" aria-label="CS2人机工坊工作台">
+        <header class="topbar">
+          <div class="titlebar-drag" aria-hidden="true">
+            <div class="brand-mark"><img src="./app-icon.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+            <div class="brand-copy"><strong>CS2人机工坊</strong></div>
+          </div>
+          <nav class="browser-tabs" id="browserTabs" role="tablist" aria-label="已打开标签">
+            <div class="browser-tabs-scroll" id="websiteTabs" role="presentation"></div>
+            <button class="browser-tabs-overview-button" id="allTabsButton" type="button" aria-label="查看全部标签页" title="全部标签页" aria-haspopup="dialog" aria-controls="allTabsDialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h9m3-2 3 3 3-3"/></svg><span id="allTabsCount">0</span></button>
+          </nav>
+          <div class="window-actions" aria-label="窗口控制">
+            <button class="mode-switch-button" id="accountModeButton" type="button" title="切换使用模式" hidden>切换离线</button>
+            <button class="icon-button" id="trayButton" type="button" aria-label="最小化到系统托盘" title="最小化到系统托盘"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8m-5-4a9 9 0 1 0 10 0"/></svg></button>
+            <button class="icon-button" id="minimizeButton" aria-label="最小化窗口" title="最小化窗口"><svg viewBox="0 0 24 24"><path d="M5 17h14"/></svg></button>
+            <button class="icon-button" id="maximizeButton" aria-label="最大化窗口" title="最大化窗口" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="maximize-icon" x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="restore-icon" d="M8 8V5.5h10.5V16H16M5.5 8H16v10.5H5.5z"/></svg></button>
+            <button class="icon-button window-exit-button" id="exitButton" aria-label="退出CS2人机工坊" title="退出CS2人机工坊"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+        </header>
+
+          <div class="account-card" id="accountCard" hidden><span class="account-avatar" aria-hidden="true" id="accountAvatar">雨</span><span class="account-copy"><strong id="accountName">正在读取账号</strong><small>CS2人机工坊账号</small></span><button class="more-button" id="accountMenuButton" aria-label="账号选项" title="账号选项"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button><div class="account-popover" id="accountPopover" hidden><button id="openCredentialsButton">查看账号图片</button><button id="logoutButton">切换账号</button></div></div>
+
+
+        <section class="home-layout">
+          <section class="workspace" aria-live="polite">
+            <section class="notebook-page" id="notebookPage" aria-label="本机笔记本" hidden><div id="notebookMount"></div></section>
+            <section class="player-letters-page" id="playerLettersPage" aria-labelledby="communityHeading" hidden></section>
+
+            <section class="detail-page" id="detailPage" hidden aria-labelledby="detailTitle">
+              <div class="tool-page-heading"><span class="page-eyebrow" id="detailKind">独立工具页</span><span class="tool-page-hint">各有一页，自在切换</span></div>
+              <div class="detail-card"><div class="detail-hero"><span class="detail-icon" id="detailIcon"></span><div class="detail-title-copy"><div class="detail-title-line"><h1 id="detailTitle"></h1><span class="feature-status" id="detailStatus"></span></div><p id="detailSummary"></p></div></div><div class="detail-rule"></div><div class="detail-meta-grid"><div><small>功能类型</small><strong id="detailType"></strong></div><div><small>当前状态</small><strong id="detailState"></strong></div><div><small>打开方式</small><strong id="detailDelivery"></strong></div></div><div class="detail-explainer" id="detailExplainer"></div><div class="detail-action-row" id="detailActions"></div><div class="preview-progress" id="previewProgress" hidden><div class="progress-label"><span id="progressLabel">正在预览</span><b id="progressValue">0%</b></div><div class="progress-track"><span id="progressBar"></span></div><small id="previewDisclosure">这是界面预览，不会下载或安装插件。</small></div></div>
+              <section class="comments-panel" id="commentsPanel"><div class="comments-heading"><div><strong>巷口留言</strong><small>只聊功能本身，彼此友善。</small></div><span id="commentCount">0 条</span></div><div class="cs2-share-comment" id="cs2ShareComment" hidden><span>资源分享</span><a id="cs2QuarkCommentLink" href="https://github.com/ed0ard/CS2-Bot-Improver/releases/tag/v1.4.10"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5h14v-5"/></svg>CS2BotImprover.zip · 官方 Release</a><small>CS2人机工坊不随应用附带该安装包。</small></div><form class="comment-form" id="commentForm"><textarea id="commentInput" maxlength="500" rows="2" placeholder="写下你的使用想法 · 最多 500 字" aria-label="发表评论"></textarea><button type="submit" id="commentSubmit">寄出留言</button></form><p class="community-lock-hint" id="communityLockHint" role="status">留言与评论共用一小时等待时间，成功寄出后开始计时。</p><div class="comment-list" id="commentList"><p class="comment-empty">还没有留言。来说第一句吧。</p></div></section>
+            </section>
+
+            <section class="netdisk-page" id="netdiskToolPage" hidden aria-labelledby="netdiskTitle">
+              <div class="tool-page-heading"><span class="page-eyebrow">桌面工具</span><span class="tool-page-hint">各有一页，自在切换</span></div>
+              <header class="netdisk-heading"><div><span class="scene-home-eyebrow"><i></i>LinkSwift · 版本 1.1.3</span><h1 id="netdiskTitle">网盘下载地址</h1><p>粘贴分享页或已取得的地址。需要登录、提取码或页面状态时，在独立网盘页面中启用助手。</p></div><a href="https://github.com/hmjz100/LinkSwift" target="_blank" rel="noreferrer" class="netdisk-source-link">上游项目</a></header>
+              <div class="netdisk-workspace">
+                <section class="netdisk-input-card" aria-labelledby="netdiskInputTitle"><h2 id="netdiskInputTitle">识别网盘链接</h2><label for="netdiskInput">分享页或已取得的下载地址</label><textarea id="netdiskInput" rows="4" maxlength="6000" spellcheck="false" placeholder="https://pan.baidu.com/s/……"></textarea><div class="netdisk-input-actions"><button class="action-primary" id="netdiskResolveButton" type="button">识别并获取地址</button><button class="netdisk-open-button" id="netdiskOpenButton" type="button" disabled>打开分享页并启用助手</button><button class="netdisk-clear-button" id="netdiskClearButton" type="button">清空</button></div><p class="netdisk-status" id="netdiskStatus" role="status" aria-live="polite">支持百度、阿里、移动、天翼、迅雷、夸克、UC 与 123 云盘。</p></section>
+                <section class="netdisk-results-card" aria-labelledby="netdiskResultsTitle"><div class="netdisk-results-heading"><div><h2 id="netdiskResultsTitle">识别结果</h2><span id="netdiskProviderLabel">等待粘贴链接</span></div><button id="netdiskCopyAllButton" type="button" disabled>复制全部</button></div><div class="netdisk-result-list" id="netdiskResultList"><div class="netdisk-empty">识别出的下载地址会显示在这里。</div></div></section>
+                <aside class="netdisk-notes"><span class="netdisk-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM9 12l2 2 4-5"/></svg></span><div><strong>使用说明</strong><p>只处理你有权访问的文件。登录与分享密码由网盘站点直接处理，工坊账号资料不会交给网盘。LinkSwift 的直链受平台访问权限、过期时间与下载策略限制。</p><small>上游：hmjz100/LinkSwift · AGPL-3.0-or-later · 依赖与许可随应用分发</small></div></aside>
+                <section class="settings-card netdisk-extension-entry"><span class="scene-home-eyebrow"><i></i>LinkSwift 与用户脚本</span><h2>网页扩展，随手开关。</h2><p>浏览网页时，从顶部“网页扩展”按钮随时启用或关闭 LinkSwift；也可创建、导入和管理自己的 JavaScript / CSS 扩展。启停或修改运行中的扩展会重载受影响网页，请先保存网页草稿。</p><button class="action-secondary" id="manageWebExtensions" type="button" aria-haspopup="dialog" aria-controls="webExtensionsDialog">管理 LinkSwift 与自定义扩展</button></section>
+              </div>
+            </section>
+<section class="profile-page" id="profilePage" hidden aria-labelledby="profileTitle"><div class="subpage-heading"><span class="subpage-separator">/</span><span>个人页面</span><span class="profile-owner-badge" id="profileOwnerBadge"></span></div><header class="profile-heading"><span class="profile-avatar" id="profileAvatar">雨</span><div><h1 id="profileTitle">正在打开个人页面…</h1><p id="profileBio"></p><small id="profileFact"></small></div></header><section class="profile-custom" id="profileCustom" aria-label="玩家自定义个人主页"></section><section class="profile-editor" id="profileEditor" hidden><div class="profile-editor-heading"><div><h2>编辑我的个人页面</h2><p>改文案和布局，让来访的玩家认识你。代码会以受限格式展示。</p></div><button id="profileSaveButton" type="button">保存并公开</button></div><label>展示名称<input id="profileNameInput" maxlength="60" /></label><label>个人介绍<textarea id="profileBioInput" maxlength="500" rows="3"></textarea></label><label>页面内容 HTML<textarea id="profileHtmlInput" maxlength="12000" rows="9" spellcheck="false" placeholder="&lt;h2&gt;你好，欢迎来到我的页面&lt;/h2&gt;&#10;&lt;p&gt;在这里写文字和布局。只支持安全的文档标签。&lt;/p&gt;"></textarea></label><label>页面样式 CSS<textarea id="profileCssInput" maxlength="12000" rows="7" spellcheck="false" placeholder=".profile-page h2 { color: #307e91; font-size: 22px; }&#10;.profile-page p { line-height: 1.8; }"></textarea></label><p class="profile-editor-note">只支持文字和页面样式。脚本、外部资源、表单与嵌入内容会被过滤。真实账号名称等资料由账号服务维护，无法伪造。</p><p class="profile-save-status" id="profileSaveStatus" role="status" aria-live="polite"></p></section></section>
+            <section class="settings-page" id="settingsPage" hidden aria-labelledby="settingsTitle"><div class="subpage-heading"><span class="subpage-separator">/</span><span>偏好与权限</span></div><header class="settings-heading"><div><span class="scene-home-eyebrow"><i></i>按你的习惯慢慢调整</span><h1 id="settingsTitle" tabindex="-1">设置</h1><p>每项偏好都会即时保存；账号资料单独确认后生效。</p></div></header>
+              <section class="settings-card app-update-card" id="appUpdateAbout" aria-labelledby="appUpdateAboutTitle">
+                <h2 id="appUpdateAboutTitle" tabindex="-1">关于</h2>
+                <div class="app-update-identity">
+                  <img src="./app-icon.png" alt="" width="48" height="48" />
+                  <div><strong id="appUpdateName">CS2人机工坊</strong><p>当前版本：<span id="appUpdateVersion">—</span></p></div>
+                  <a class="app-update-link" id="appUpdateGitHub" target="_blank" rel="noopener noreferrer" hidden>GitHub 项目 <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="app-update-details">
+                  <p id="appUpdateLatestRow" hidden>最新版本：<strong id="appUpdateLatest"></strong></p>
+                  <p id="appUpdateStatus" role="status">正在读取更新状态…</p>
+                  <div class="app-update-actions">
+                    <button id="appUpdateCheck" type="button" disabled>检查更新</button>
+                    <a class="app-update-link" id="appUpdateDownload" hidden>前往夸克网盘下载 <span aria-hidden="true">↗</span></a>
+                    <button id="appUpdateInstall" type="button" hidden>安装更新…</button>
+                  </div>
+                  <p id="appUpdateInstallHint" hidden>不急着安装？可先继续使用，稍后回到这里安装。</p>
+                </div>
+              </section>
+              <div class="settings-grid"><section class="settings-card account-settings-card"><h2>账号与公开资料</h2><p>展示名称会显示在你的个人页面。账号名称和密码修改需要输入当前密码确认。</p><button type="button" id="openProfileFromSettingsButton">打开个人页面</button><label>展示名称<input id="accountDisplayNameSetting" maxlength="60" autocomplete="nickname" placeholder="例如：雨后散步的人" /></label><button type="button" id="saveDisplayNameButton">保存展示名称</button><p class="account-save-status" id="displayNameSaveStatus" role="status" aria-live="polite"></p><div class="account-setting-rule"></div><label>账号名称<input id="accountUsernameSetting" maxlength="24" autocomplete="username" /></label><label>当前密码<input id="accountCurrentPasswordSetting" type="password" maxlength="128" autocomplete="current-password" placeholder="修改账号名称或密码时填写" /></label><label>新密码<input id="accountNewPasswordSetting" type="password" maxlength="128" autocomplete="new-password" placeholder="至少 12 位；不修改可留空" /></label><label>确认新密码<input id="accountConfirmPasswordSetting" type="password" maxlength="128" autocomplete="new-password" /></label><button type="button" id="saveAccountButton">保存账号资料</button><p class="account-save-status" id="accountSaveStatus" role="status" aria-live="polite"></p></section><section class="settings-card"><h2>显示与窗口</h2><label>颜色主题<select id="themeSelect"><option value="dark">墨黑暗色</option><option value="light">明亮白色</option></select></label><label class="setting-toggle"><span><strong>关闭窗口时收进系统托盘</strong><small>关闭按钮和标题栏关闭动作会隐藏程序；最小化仍保留在任务栏。</small></span><input id="closeToTraySetting" type="checkbox" /></label></section><section class="settings-card"><h2>浏览地址与站点权限</h2><label>外部网页规则<select id="navigationPolicySetting"><option value="allowlist">安全许可列表（推荐）</option><option value="blocklist">只拦截黑名单</option><option value="allow-all">允许所有 HTTPS 站点</option><option value="deny-all">拦截全部外部站点</option></select></label><label>许可站点（每行一个域名）<textarea id="allowedHostsSetting" rows="5" spellcheck="false"></textarea></label><label>拦截站点（每行一个域名）<textarea id="blockedHostsSetting" rows="4" spellcheck="false"></textarea></label><label class="setting-toggle"><span><strong>允许 HTTP 明文网页</strong><small>HTTP 不会加密连接内容，默认关闭。</small></span><input id="allowHttpSetting" type="checkbox" /></label><label class="setting-toggle"><span><strong>允许本机与局域网网页</strong><small>可能访问路由器和附近设备，默认关闭。</small></span><input id="allowLocalNetworkSetting" type="checkbox" /></label><label class="setting-toggle"><span><strong>允许网页弹窗跳转</strong><small>新窗口会在当前独立网页中打开，不会访问系统浏览器。</small></span><input id="allowPopupsSetting" type="checkbox" /></label><label class="setting-toggle"><span><strong>允许任意外部应用协议</strong><small>允许 ccswitch、Steam 等链接唤起对应应用，每次跳转仍需确认。默认关闭。</small></span><input id="allowExternalProtocolsSetting" type="checkbox" /></label><p class="settings-warning">网页使用独立会话，无权读取工坊账号令牌；外部应用协议默认关闭，开启后由系统中对应的应用处理。开启站点白名单之外的访问前，请确认信任该地址。</p></section><section class="settings-card"><h2>下载与文件</h2><label>常用下载地址（HTTPS）<input id="downloadBaseUrlSetting" type="url" maxlength="600" spellcheck="false" /></label><button type="button" id="openDownloadBaseUrlButton">打开下载地址</button><p class="setting-help">网页下载会保存到你选定的文件夹，并显示下载进度。</p><label class="setting-toggle"><span><strong>允许网站下载文件</strong><small>默认开启。关闭后网页下载会被拦截。</small></span><input id="downloadsEnabledSetting" type="checkbox" /></label><label>网页下载文件夹<input id="downloadDirectorySetting" type="text" readonly /></label><div class="download-setting-actions"><button type="button" id="chooseDownloadDirectoryButton">更改文件夹</button><button type="button" id="openDownloadDirectorySettingButton">打开文件夹</button></div></section><section class="settings-card"><h2>账号网页权限</h2><p>只向你明确勾选的站点功能开放权限；危险操作默认拒绝。</p><label class="setting-toggle"><span><strong>允许网站申请使用麦克风或摄像头</strong><small>开启后，网站仍需逐次询问，应用只向已许可域名放行。</small></span><input type="checkbox" data-site-permission="media" /></label><label class="setting-toggle"><span><strong>允许网站读取当前位置</strong><small>位置权限将提供给已许可的网站。</small></span><input type="checkbox" data-site-permission="geolocation" /></label><label class="setting-toggle"><span><strong>允许网站发送系统通知</strong><small>只对许可列表里的站点有效。</small></span><input type="checkbox" data-site-permission="notifications" /></label></section></div><section class="settings-card"><h2>开源与致谢</h2><p>CS2人机工坊采用 AGPL-3.0-or-later，保留上游许可。软件按现状提供。</p><button type="button" id="openSourceNoticesButton">查看开源许可与致谢</button></section><div class="settings-footer"><span class="settings-save-status" id="settingsSaveStatus" role="status" aria-live="polite"></span><button type="button" id="saveSettingsButton">保存设置</button></div></section>
+          </section>
+        </section>
+
+
+        <section class="community-prompt-overlay" id="communityPromptOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="communityPromptTitle"><div class="community-prompt-dialog"><span class="scene-home-eyebrow"><i></i>CS2人机工坊 · 每周问候</span><h2 id="communityPromptTitle">来巷口坐坐？</h2><p>关注我们的 B 站，或加入 QQ 群，第一时间收到工具更新与玩家消息。二选一即可。</p><figure class="community-prompt-art"><div><img class="community-prompt-image" decoding="async" data-src="./images/weekly-appreciation.png" alt="感谢支持CS2人机工坊的赞赏码" /></div><figcaption>把事做好的赞赏码</figcaption></figure><div class="community-prompt-actions"><button type="button" id="communityPromptBilibili">关注 B 站</button><button type="button" id="communityPromptQq">加入 QQ 群</button></div><button type="button" class="community-prompt-dismiss" id="communityPromptDismiss">下次再说</button></div></section>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
+      <div class="auth-backdrop" aria-hidden="true"></div>
+      <div class="auth-window-bar"><span>CS2人机工坊</span><div class="auth-window-actions"><button id="authMinimizeButton" aria-label="最小化窗口" title="最小化窗口"><svg viewBox="0 0 24 24"><path d="M5 17h14"/></svg></button><button id="authTrayButton" aria-label="最小化到系统托盘" title="最小化到系统托盘"><svg viewBox="0 0 24 24"><path d="M12 3v9m-5-5a9 9 0 1 0 10 0"/></svg></button><button id="authExitButton" aria-label="退出CS2人机工坊" title="退出CS2人机工坊"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+      <div class="auth-content">
+        <div class="auth-emblem"><img src="./app-icon.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+        <div class="auth-eyebrow"><span class="eyebrow-line"></span><span>人机增强 · 库存换肤 · 地图轮换</span></div>
+        <h1 id="authTitle">欢迎回到<span>CS2人机工坊</span></h1>
+        <p class="auth-lede">登录你的账号，继续使用常用工具。</p>
+        <div class="auth-mode-switch" role="group" aria-label="登录或注册"><button type="button" data-auth-view="login" aria-pressed="true">账号登录</button><button type="button" data-auth-view="register" aria-pressed="false">创建账号</button></div>
+        <form class="auth-form" id="loginForm" novalidate>
+          <label>账号<input id="loginUsername" name="username" autocomplete="username" maxlength="24" required placeholder="请输入账号" aria-describedby="authFeedback" /></label>
+          <label>密码<span class="auth-password-field"><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required placeholder="请输入密码" aria-describedby="authFeedback" /><button type="button" data-password-toggle="loginPassword" aria-label="显示密码" aria-pressed="false">显示</button></span></label>
+          <button class="auth-submit" type="submit" id="loginSubmit"><span>登录并进入工坊</span><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+          <p class="auth-form-help">旧账号、账号图片或 TXT 中的账号和密码均可继续使用。</p>
+        </form>
+        <form class="auth-form" id="registerForm" hidden novalidate>
+          <label>账号<input id="registerUsername" name="username" autocomplete="username" maxlength="24" required placeholder="为自己起一个账号名" aria-describedby="registerUsernameHelp authFeedback" /></label>
+          <small id="registerUsernameHelp" class="auth-field-help">4–24 位字母、数字、下划线或短横线</small>
+          <label>密码<span class="auth-password-field"><input id="registerPassword" name="password" type="password" autocomplete="new-password" maxlength="128" required placeholder="设置 12–128 位密码" aria-describedby="authFeedback" /><button type="button" data-password-toggle="registerPassword" aria-label="显示密码" aria-pressed="false">显示</button></span></label>
+          <label>确认密码<span class="auth-password-field"><input id="registerPasswordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" maxlength="128" required placeholder="再次输入密码" aria-describedby="authFeedback" /><button type="button" data-password-toggle="registerPasswordConfirm" aria-label="显示密码" aria-pressed="false">显示</button></span></label>
+          <button class="auth-submit" type="submit" id="registerSubmit"><span>注册并进入工坊</span><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+        </form>
+        <div class="auth-quick-register"><div><strong>想先快速体验？</strong><small>自动生成账号，支持图片与 TXT 备份</small></div><button type="button" id="quickRegisterButton">一键注册 <span aria-hidden="true">›</span></button></div>
+        <div class="auth-offline-entry"><button class="auth-switch" type="button" id="enterOfflineButton" aria-describedby="offlineEntryHint" disabled>离线使用</button><small id="offlineEntryHint">免登录，可用本机工具、独立浏览器和网页扩展。</small></div>
+        <button type="button" class="auth-switch" id="developerLoginButton">使用本机保存的主理人账号</button><div class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></div>
+        <div class="auth-footnote"><span>系统安全存储保护登录令牌</span><i></i><span>CS2人机工坊 · 桌面版</span></div>
+      </div>
+      <div class="auth-resume-blocker" id="authResumeBlocker" hidden role="status" aria-live="polite" aria-atomic="true">
+        <div class="auth-resume-status"><span class="auth-resume-spinner" aria-hidden="true"></span><span>正在核验已保存的登录记录…</span></div>
+      </div>
+    </section>
+    <section class="credentials-overlay" id="credentialsOverlay" role="dialog" aria-modal="true" aria-labelledby="credentialsTitle" hidden>
+      <div class="credentials-dialog">
+        <h2 id="credentialsTitle">收好你的新账号</h2>
+        <p>账号图片会自动保存，你也可以另存为 TXT。两种文件均含明文密码，请妥善保管。</p>
+        <img class="credentials-image" id="credentialsImage" alt="包含新账号及明文密码的账号图片" />
+        <p class="credentials-path" id="credentialsPath" role="status" aria-live="polite"></p>
+        <p class="credentials-path" id="credentialTextStatus" role="status" aria-live="polite"></p>
+        <div class="credentials-actions"><button id="credentialRetryButton" type="button" hidden>重试保存图片</button><button id="credentialTextButton" type="button">保存为 TXT 文本</button><button id="credentialOpenButton" type="button">打开保存文件夹</button><button id="credentialDoneButton" type="button">进入工作台</button></div>
+      </div>
+    </section>
+    <section class="site-warning-overlay" id="siteWarningOverlay" role="dialog" aria-modal="true" aria-labelledby="siteWarningTitle" hidden>
+      <div class="site-warning-dialog"><span class="warning-mark" aria-hidden="true">!</span><h2 id="siteWarningTitle">即将打开外部网页</h2><p id="siteWarningText">请确认你信任这个地址。页面会在独立的应用内网页中打开，不会把工坊账号令牌交给网站。</p><code id="siteWarningUrl"></code><div class="site-warning-actions"><button id="siteWarningCancel" type="button">返回</button><button id="siteWarningOpen" type="button">确认打开</button></div></div>
+    </section>
+    <dialog class="all-tabs-dialog" id="allTabsDialog" aria-modal="true" aria-labelledby="allTabsTitle" hidden>
+      <header class="all-tabs-heading"><div><span class="page-eyebrow">随时回到想看的那一页</span><h2 id="allTabsTitle">全部标签页 <span id="allTabsSummary"></span></h2></div><button id="allTabsClose" type="button" aria-label="收起全部标签页">×</button></header>
+      <p class="all-tabs-hint">点击切换页面，右侧 × 关闭标签；向下滚动可查看更多。</p>
+      <div class="all-tabs-list" id="allTabsList" aria-label="所有已打开的标签页"></div>
+    </dialog>
+    <script type="module" src="./renderer.js"></script>
+  </body>
+</html>
+

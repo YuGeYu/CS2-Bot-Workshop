@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "upstreamCommit": "f1b0cc450ecb5d3479def51cb2c4f3e0e98f60bb",
+  "files": [
+    {
+      "path": "addons/counterstrikesharp/plugins/MapRotation/MapRotation.dll",
+      "sha256": "5ea3758c0076fd0d68a3e49d30cff9dd30fd844111beda997074bd15e4b19c32"
+    },
+    {
+      "path": "addons/counterstrikesharp/configs/plugins/MapRotation/MapRotation.json",
+      "sha256": "9ceb0bce4a005659d9703c8546484546879f79d5a5edf10c275f1470ff2a985c"
+    }
+  ]
+}

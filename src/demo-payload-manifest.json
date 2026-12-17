@@ -1,0 +1,101 @@
+{
+  "version": "1.7.2",
+  "archiveName": "demotracer-css-v1.7.2.zip",
+  "archiveSha256": "7529d4a9302a8de4f5809f8ccf5c3455ae4e74912ad189ef47c0764bb65baac4",
+  "archiveBytes": 2958440,
+  "guiInstallerName": "demotracer-gui-v1.7.2.exe",
+  "guiSha256": "d9c14c6312ab00e7a0245e6201901489b630d94095785bbb9ed1062e1fe872de",
+  "guiBytes": 13278631,
+  "guiReleaseUrl": "https://github.com/unicbm/demotracer/releases/tag/v1.7.2",
+  "sourceUrl": "https://github.com/unicbm/demotracer/tree/v1.7.2",
+  "files": [
+    {
+      "path": "addons/counterstrikesharp/plugins/BotRandomizer/BotRandomizer.deps.json",
+      "sha256": "5944a2514a2acbf8d5c1b8dc5b6f53f639ae5ffa6ab55639121d877458d2fcdd"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/BotRandomizer/BotRandomizer.dll",
+      "sha256": "21900dc9104eb282f060d40816fda7442da7829f3b52b86dfed12d474a525c58"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/BotRandomizer/charm_placements.json",
+      "sha256": "6c2660cf41b62e2d79f693d3735fe9da91a975a116596839e0ab553491935b1c"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/BotRandomizer/cosmetic_catalog.json",
+      "sha256": "59dbf7768ffd8454ffe90573adb95d63fa32fd651148a11580743ad1efdd4d0f"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/BotRandomizer/cs2-lib-econ-index.v1.json",
+      "sha256": "0f6eb9b7f94b92b54ba1de84eb691ffa743d36a74d5fea57798c9b8aaa1ce05f"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/DemoTracer/cs2-lib-econ-index.v1.json",
+      "sha256": "0f6eb9b7f94b92b54ba1de84eb691ffa743d36a74d5fea57798c9b8aaa1ce05f"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/DemoTracer/DemoTracer.deps.json",
+      "sha256": "8928b3f5bfc5ffaecc85eae02164067c2f5905edd2518081c5e5cb634e8f768b"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/DemoTracer/DemoTracer.dll",
+      "sha256": "b095741515b8a0f42b8cf3b179c5d8f2c3b1d844e18e245bdb247bd0ab63358a"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/DemoTracer/ZstdSharp.dll",
+      "sha256": "b285bb9f59928becb8e048bf2a75e872f6555f8773d7b72386a9f77f447f425c"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/DtrHider/DtrHider.deps.json",
+      "sha256": "41842b7eccf116dce514825e8a288f9cb218f38bcef4836639c6aefab1021801"
+    },
+    {
+      "path": "addons/counterstrikesharp/plugins/DtrHider/DtrHider.dll",
+      "sha256": "37fa6160c01b55af9f008e038141d806b831c6ec2a0f00c5f82d8b6b18671ae7"
+    },
+    {
+      "path": "addons/counterstrikesharp/shared/0Harmony/0Harmony.dll",
+      "sha256": "f7d167b2500808c6c2ad6e38b6efa2741a2b809f79b0e92c36e4a7079c38d9bb"
+    },
+    {
+      "path": "addons/counterstrikesharp/shared/BotRandomizerApi/BotRandomizerApi.dll",
+      "sha256": "f15a614798076eea3217994e17d33c2803fa693da5a0d6882ca9513816f723a8"
+    },
+    {
+      "path": "addons/counterstrikesharp/shared/DemoTracerApi/DemoTracerApi.dll",
+      "sha256": "4cb6d9b31c48401fdd3e180dd24a22210a3fd449b8ecb7bd6b4cb02893637e3c"
+    },
+    {
+      "path": "addons/counterstrikesharp/shared/DtrHiderApi/DtrHiderApi.dll",
+      "sha256": "4caa17bf4d7fee8207af3253c6fd1b854e5bd627a48340d51f1d1496b8a7c422"
+    },
+    {
+      "path": "addons/demotracer-install.v1.json",
+      "sha256": "99bdee6ed372e5778c2969a1436569809f272695fd4a4e6adcf746f7645fbdba"
+    },
+    {
+      "path": "addons/dtr-controller/bin/win64/dtr-controller.dll",
+      "sha256": "6fe7bccb59cc91bd0e056b4b060a6c74a8b0d1c4ae8c528b88083b49db73d574"
+    },
+    {
+      "path": "addons/dtr-controller/gamedata.json",
+      "sha256": "8cab3f708197f10127c838f781771116377acd5f4129869c8254328f4e597047"
+    },
+    {
+      "path": "addons/dtr-hider/bin/win64/dtr-hider.dll",
+      "sha256": "a4ae2ca897f0adb662cb75a000b876ca851cea3504a2c3ef61a5272e9633f7db"
+    },
+    {
+      "path": "addons/dtr-hider/gamedata.json",
+      "sha256": "e31c6813425d110669ce636c1c4bf34d99d413fbdf713bd783354925865aa7e0"
+    },
+    {
+      "path": "addons/dtr-hider/map_whitelist.json",
+      "sha256": "18139dabb7b8f86a3efc0660415684af1a73e1b174e5dbafdf02f0c3a1438f90"
+    },
+    {
+      "path": "addons/metamod/dtr-controller.vdf",
+      "sha256": "d4d3e90a0ea902e3ff3a8473696dc55cd5fa08bb31ab40c25634e9afc9a127af"
+    }
+  ]
+}

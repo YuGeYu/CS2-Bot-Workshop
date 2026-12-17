@@ -1,0 +1,45 @@
+.app-update-banner, .app-update-identity, .app-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.app-update-banner {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.app-update-banner button, .app-update-actions button, .app-update-link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.app-update-banner button { background: transparent; border-color: transparent; }
+.app-update-link { text-decoration: underline; text-underline-offset: 3px; }
+.app-update-banner button:hover, .app-update-actions button:not(:disabled):hover, .app-update-link:hover { border-color: var(--accent); }
+.app-update-banner button:focus-visible, .app-update-card :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app-update-actions button:disabled { opacity: .65; cursor: default; }
+
+.app-update-card { margin-bottom: 12px; overflow-wrap: anywhere; }
+.app-update-identity img { flex: none; border-radius: 8px; }
+.app-update-identity p { margin: 2px 0 0; }
+.app-update-details { margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--line); }
+#appUpdateInstall { background: var(--accent-soft); }

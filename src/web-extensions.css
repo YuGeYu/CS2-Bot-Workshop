@@ -1,0 +1,90 @@
+/* In-place extension workbench: Airlight near-black / mist-white, 4/8px rhythm.
+   Reuse enamel tokens; green is reserved for meaningful ready/success state.
+   Do: wrap untrusted text, retain native controls and visible focus. Don't: clip layout. */
+#webExtensionsDialog {
+  box-sizing:border-box; width:min(1120px,calc(100vw - 32px)); max-width:none;
+  height:min(860px,calc(100dvh - 32px)); max-height:calc(100dvh - 32px); padding:0;
+  border:1px solid var(--line,#2b2b30); border-radius:24px;
+  background:var(--bg,#0a0a0b); color:var(--ink,#f5f5f6);
+  font:14px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  box-shadow:var(--shadow,0 16px 48px #0004); overflow:visible;
+}
+#webExtensionsDialog[open] { display:flex; flex-direction:column; animation:we-arrive 220ms cubic-bezier(.16,1,.3,1) both; }
+#webExtensionsDialog::backdrop { background:#0009; }
+.we-website-background { position:fixed; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; z-index:90; }
+#webExtensionsDialog *, #webExtensionsDialog *::before, #webExtensionsDialog *::after { box-sizing:border-box; }
+#webExtensionsDialog [hidden] { display:none !important; }
+#webExtensionsDialog :is(h2,h3,p) { margin:0; overflow-wrap:anywhere; }
+#webExtensionsDialog h2 { font-size:24px; line-height:1.4; font-weight:650; letter-spacing:-.035em; }
+#webExtensionsDialog h3 { font-size:15px; font-weight:650; }
+#webExtensionsDialog .we-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:24px; border-bottom:1px solid var(--line,#2b2b30); flex:none; }
+#webExtensionsDialog .we-eyebrow { font-size:12px; color:var(--muted,#aaaab1); margin-bottom:4px; }
+#webExtensionsDialog .we-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; padding:20px 24px 24px; scrollbar-color:var(--surface-3,#242427) transparent; scrollbar-gutter:stable; }
+#webExtensionsDialog .we-url { margin-bottom:16px; color:var(--muted,#aaaab1); font-size:12px; }
+#webExtensionsDialog .we-card { min-width:0; border:1px solid var(--line,#2b2b30); border-radius:20px; padding:20px; background:var(--surface,#111113); }
+#webExtensionsDialog .we-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+#webExtensionsDialog .we-section-heading > div { min-width:0; flex:1; }
+#webExtensionsDialog .we-section-heading p { margin-top:4px; color:var(--muted,#aaaab1); font-size:13px; }
+#webExtensionsDialog .we-badge { display:inline-block; padding:2px 8px; border:1px solid var(--line,#2b2b30); border-radius:999px; font-size:11px; line-height:1.6; color:var(--muted,#aaaab1); font-weight:400; vertical-align:middle; }
+#webExtensionsDialog #linkSwiftStatus { margin-left:8px; }
+ #webExtensionsDialog .we-badge[data-active="true"], #webExtensionsDialog [data-tone="active"] { color:var(--accent,#89aaff); }
+#webExtensionsDialog .we-help { color:var(--muted,#aaaab1); font-size:12px; line-height:1.8; }
+#webExtensionsDialog #linkSwiftProvider { margin-top:4px; }
+#webExtensionsDialog .we-warning { padding:12px 4px 16px; color:var(--muted,#aaaab1); font-size:12px; }
+#webExtensionsDialog .we-workspace { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(0,1.6fr); gap:16px; align-items:start; }
+#webExtensionsDialog .we-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#webExtensionsDialog .we-library > .we-help { margin:12px 0; }
+#webExtensionsDialog #customExtensionList { display:grid; gap:12px; }
+#webExtensionsDialog .we-empty { padding:20px 0; color:var(--muted,#aaaab1); font-size:13px; }
+#webExtensionsDialog .we-extension { min-width:0; border:1px solid var(--line,#2b2b30); border-radius:16px; padding:12px; background:var(--bg,#0a0a0b); animation:we-arrive 200ms calc(var(--we-order,0) * 24ms) cubic-bezier(.16,1,.3,1) both; }
+ #webExtensionsDialog .we-extension[data-selected="true"] { border-color:var(--accent,#89aaff); }
+#webExtensionsDialog .we-extension .we-help { margin:4px 0; }
+#webExtensionsDialog .we-script-status { color:var(--muted,#aaaab1); font-size:12px; margin:8px 0 12px; }
+#webExtensionsDialog button { min-height:36px; padding:6px 14px; border:1px solid var(--line,#2b2b30); border-radius:999px; background:var(--surface-2,#19191c); color:var(--ink,#f5f5f6); font:inherit; font-size:12px; line-height:1.5; cursor:pointer; white-space:normal; overflow-wrap:anywhere; transition:background-color 120ms cubic-bezier(.2,.8,.2,1),transform 100ms cubic-bezier(.2,.8,.2,1); }
+#webExtensionsDialog button:hover:not(:disabled) { background:var(--surface-3,#242427); }
+#webExtensionsDialog button:active:not(:disabled) { transform:scale(.98); }
+#webExtensionsDialog button.we-extension-title { display:block; width:100%; border:0; border-radius:8px; padding:4px 0; background:transparent; text-align:left; font-size:14px; font-weight:600; }
+#webExtensionsDialog button.we-primary { background:var(--air-primary,#f5f5f6); color:var(--air-on-primary,#101012); border-color:var(--air-primary,#f5f5f6); min-height:40px; padding-inline:20px; font-weight:600; }
+#webExtensionsDialog button.we-primary:hover:not(:disabled) { background:var(--air-primary,#f5f5f6); filter:brightness(.92); }
+#webExtensionsDialog .we-danger, #webExtensionsDialog [data-tone="error"] { color:var(--danger,#f29b9b); }
+#webExtensionsDialog .we-inline-confirm { padding:12px; margin-top:12px; background:var(--surface-2,#19191c); border:1px solid var(--line,#2b2b30); border-radius:12px; font-size:12px; }
+#webExtensionsDialog .we-inline-confirm p { margin-bottom:8px; }
+#webExtensionsDialog .we-inline-confirm > button { margin:0 4px 4px 0; }
+#webExtensionsDialog #extensionForm { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+#webExtensionsDialog #extensionForm > label:not(:first-child), #webExtensionsDialog .we-field-heading { margin-top:8px; }
+#webExtensionsDialog label { color:var(--ink,#f5f5f6); font-size:13px; }
+#webExtensionsDialog .we-optional { color:var(--muted,#aaaab1); font-size:12px; }
+#webExtensionsDialog :is(input:not([type="checkbox"]),textarea) { display:block; width:100%; min-width:0; min-height:40px; padding:10px 12px; border:1px solid var(--line,#2b2b30); border-radius:12px; color:var(--ink,#f5f5f6); background:var(--surface-2,#19191c); font:inherit; font-size:13px; }
+#webExtensionsDialog textarea { resize:vertical; line-height:1.65; }
+#webExtensionsDialog textarea.we-code { font:12px/1.7 ui-monospace,Consolas,"Microsoft YaHei",monospace; tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere; }
+#webExtensionsDialog :is(input,textarea)::placeholder { color:var(--faint,#85858e); opacity:1; }
+#webExtensionsDialog .we-field-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+#webExtensionsDialog .we-field-heading button { min-height:32px; padding:4px 10px; font-size:11px; }
+#webExtensionsDialog :is(.we-toggle,.we-checkbox) { display:flex; align-items:center; gap:8px; cursor:pointer; }
+#webExtensionsDialog .we-toggle { border:1px solid var(--line,#2b2b30); border-radius:999px; padding:8px 12px; flex:none; }
+ #webExtensionsDialog input[type="checkbox"] { width:18px; height:18px; flex:none; margin:0; accent-color:var(--accent,#89aaff); cursor:pointer; }
+#webExtensionsDialog .we-save { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:12px; padding-top:16px; border-top:1px solid var(--line,#2b2b30); }
+#webExtensionsDialog .we-footer { flex:none; border-top:1px solid var(--line,#2b2b30); padding:12px 24px; color:var(--muted,#aaaab1); font-size:12px; }
+#webExtensionsDialog #extensionFeedback { min-height:20px; }
+ #webExtensionsDialog :is(button,input,textarea):focus-visible { outline:2px solid var(--accent,#89aaff); outline-offset:3px; }
+#webExtensionsDialog :is(button,input,textarea):disabled { opacity:.45; cursor:not-allowed; }
+#webExtensionsDialog [aria-invalid="true"] { border-color:var(--danger,#f29b9b); }
+@keyframes we-arrive { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:700px) {
+  #webExtensionsDialog { width:calc(100vw - 16px); height:calc(100dvh - 16px); max-height:calc(100dvh - 16px); border-radius:20px; }
+  #webExtensionsDialog .we-header { padding:16px; }
+  #webExtensionsDialog h2 { font-size:20px; }
+  #webExtensionsDialog .we-scroll { padding:16px; }
+  #webExtensionsDialog .we-workspace { grid-template-columns:minmax(0,1fr); }
+  #webExtensionsDialog .we-card { padding:16px; }
+  #webExtensionsDialog .we-footer { padding:12px 16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #webExtensionsDialog[open], #webExtensionsDialog .we-extension { animation:none; }
+  #webExtensionsDialog button { transition:none; }
+  #webExtensionsDialog button:active:not(:disabled) { transform:none; }
+}
+@media(forced-colors:active) {
+  #webExtensionsDialog .we-extension[data-selected="true"] { outline:2px solid Highlight; }
+  #webExtensionsDialog :is(button,input,textarea):focus-visible { outline-color:Highlight; }
+}

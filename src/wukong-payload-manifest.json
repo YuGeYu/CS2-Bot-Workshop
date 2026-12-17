@@ -1,0 +1,24 @@
+{
+  "displayName": "黑神话悟空：凉拌华丽操作MOD",
+  "sourcePreview": "preview-player-distribution · 2026-11-19",
+  "files": [
+    { "path": "Binaries/Win64/version.dll", "sha256": "1c20d97872b4afa00b3ea8a3bc99262ba8a9ac5bd8280053aff21e5fcfac0dfc" },
+    { "path": "Binaries/Win64/CSharpLoader/0Harmony.dll", "sha256": "e96fc01100b6bbdc094b900efe47850cf97aa9df7c6a78cbe723b1decf5a506a" },
+    { "path": "Binaries/Win64/CSharpLoader/b1cs.ini", "sha256": "f23a0657214adcfd2d6909ce9fca945ca75fb3b3caa079b14e5c165dc0cb7d7f" },
+    { "path": "Binaries/Win64/CSharpLoader/CSharpManager.bin", "sha256": "2fd6814085220c0bb7484901c452ebfdaf63ae8402919050b5ec4e30b25159c2" },
+    { "path": "Binaries/Win64/CSharpLoader/CSharpModBase.dll", "sha256": "019d2b6c39d5f98fe5e6ccb3820584b90b6bc3024334f45ef4fc774e0436d503" },
+    { "path": "Binaries/Win64/CSharpLoader/Mono.Cecil.dll", "sha256": "71c8b01208ab37a5164f5bacd69054899db9fc00f2da87dbd07dc1ee40fc06a8" },
+    { "path": "Binaries/Win64/CSharpLoader/Mono.Cecil.Mdb.dll", "sha256": "d65e445a02dc2d2a189d19745f14368c6a24d05914e36bbc7ed9732962998ea5" },
+    { "path": "Binaries/Win64/CSharpLoader/Mono.Cecil.Pdb.dll", "sha256": "8e221211df8a917d69145239b71b71c87e61761fb0c96d5e997964c172dda4c0" },
+    { "path": "Binaries/Win64/CSharpLoader/Mono.Cecil.Rocks.dll", "sha256": "9db3edaa8bc6ccd7ac6e2517c743591658bd6bdd436a146e0eda101d30a1332e" },
+    { "path": "Binaries/Win64/CSharpLoader/SharpDX.dll", "sha256": "a0af255ea4b09a8cdb995b8c6fd1075e46f098e23c2351c974e6ded9b8b620cf" },
+    { "path": "Binaries/Win64/CSharpLoader/SharpDX.XInput.dll", "sha256": "b4808043d91f93f31369ade5e40b5d1016c527956c7868602d00e51482e34e33" },
+    { "path": "Binaries/Win64/CSharpLoader/Mods/凉拌娱乐/凉拌娱乐.dll", "sha256": "264ed5424431c7b9d476e5a0e114f594fa62986e74dd796f92b9985f2ef49434" },
+    { "path": "Binaries/Win64/CSharpLoader/Mods/凉拌娱乐/凉拌娱乐概率.dll", "sha256": "03b8be99024fa0d42d96b93c6fd25b9b3943d6001f00649ec202332718fa1439" },
+    { "path": "Binaries/Win64/CSharpLoader/Mods/凉拌娱乐核心/凉拌娱乐核心.dll", "sha256": "0a3fe925b20bdd2836bc282920f39df8437bf83a3f0abd301e0e3ffdaf997ad3" }
+  ],
+  "managedDirectories": [
+    "Binaries/Win64/CSharpLoader/Mods/凉拌娱乐",
+    "Binaries/Win64/CSharpLoader/Mods/凉拌娱乐核心"
+  ]
+}

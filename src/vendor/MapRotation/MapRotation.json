@@ -1,0 +1,18 @@
+{
+  "enabled": false,
+  "maps": [
+    "competitive|de_cbble",
+    "competitive|de_inferno",
+    "competitive|de_mirage",
+    "competitive|de_dust2",
+    "competitive|de_anubis",
+    "competitive|de_nuke",
+    "competitive|de_cache",
+    "competitive|de_vertigo",
+    "competitive|de_ancient",
+    "competitive|de_train",
+    "competitive|de_overpass",
+    "competitive|cs_office",
+    "competitive|cs_italy"
+  ]
+}

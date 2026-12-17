@@ -1,0 +1,555 @@
+/* Shared palette for the shell, notebook and dynamically mounted tools. */
+:root:root:root {
+  color-scheme: dark;
+  --bg:#121312; --surface:#232422; --surface-2:#2e2f2c; --surface-3:#383a36;
+  --ink:#faf9f6; --muted:#d3d4cf; --faint:#babcB6; --line:#ffffff29;
+  --accent:#a8c8ff; --metal:#e5b7df; --status-good:#b5caff; --danger:#ffaca5;
+  --air-primary:#a5c6ff; --air-on-primary:#172342;
+  --smoke-tone:#151513a8; --haze:#a6baff24; --pearl:#c8d9ff24;
+  --liquid-tint:#181a19a6; --liquid-tint-card:#21232190;
+  --liquid-tint-raised:#171917cd; --liquid-label:#161816a6;
+  --liquid-dialog:#20211fe8; --liquid-control:#ffffff0d; --liquid-well:#080a0987;
+  --liquid-rim:#ffffff34; --liquid-shine:#ffffff4a; --liquid-trim:#00000052;
+  --liquid-shadow:#00000035; --liquid-highlight:#ffffff18; --liquid-spectrum:#ffd2a40b;
+  --liquid-scrim:#08090896; --liquid-solids:#222421; --liquid-focus:#b8cdff;
+  --wall-base:#191a18; --veil:#090a0982; --glint:#fff4e525;
+}
+:root:root:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#eeece7; --surface:#fffdfa; --surface-2:#f4f3ef; --surface-3:#e9e8e3;
+  --ink:#23241f; --muted:#41443c; --faint:#585b52; --line:#3e392b35;
+  --accent:#315caa; --metal:#864884; --status-good:#354fa3; --danger:#a92b25;
+  --air-primary:#385bac; --air-on-primary:#fff;
+  --smoke-tone:#f8f5ecb0; --haze:#b5c7ef48; --pearl:#ffffffce;
+  --liquid-tint:#fffefa8a; --liquid-tint-card:#fffffc7d;
+  --liquid-tint-raised:#fffeface; --liquid-label:#fffefaab;
+  --liquid-dialog:#fffef9e8; --liquid-control:#ffffff64; --liquid-well:#fffffeb0;
+  --liquid-rim:#544e3c38; --liquid-shine:#ffffffee; --liquid-trim:#50463320;
+  --liquid-shadow:#473a2819; --liquid-highlight:#ffffff82; --liquid-spectrum:#ffe2bd2a;
+  --liquid-scrim:#302e284d; --liquid-solids:#faf9f5; --liquid-focus:#3352ad;
+  --wall-base:#eceae4; --veil:#fffef7a8; --glint:#ffffff90;
+}
+:root:root:root {
+  --tint-cobalt:var(--pearl); --tint-gold:var(--haze); --tint-ruby:var(--haze);
+  --smoke-ground:var(--wall-base); --liquid-ink:var(--ink); --liquid-muted:var(--muted);
+  --blue:var(--accent); --purple:var(--metal); --gold:var(--metal); --accent-2:var(--metal);
+  --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);
+  --ruby:var(--danger); --cinnabar:var(--danger); --warning:var(--accent);
+  --porcelain:var(--liquid-tint); --fired-cobalt:var(--liquid-tint);
+  --spectrum:linear-gradient(122deg,var(--air-primary),color-mix(in srgb,var(--air-primary),#ed821b 22%));
+  --spectrum-text:linear-gradient(110deg,var(--ink),var(--accent));
+  --spectrum-ink:var(--air-on-primary);
+  --shadow:0 10px 34px var(--liquid-shadow);
+  --liquid-edge:inset 0 1px 0 var(--liquid-shine),inset 1px 0 1px var(--liquid-highlight),
+    inset 0 -1px 2px var(--liquid-trim),inset -1px -1px 1px var(--liquid-highlight);
+  --liquid-wallpaper:
+    radial-gradient(ellipse 58% 70% at 92% 8%,var(--haze),transparent),
+    radial-gradient(ellipse 64% 72% at 6% 92%,var(--pearl),transparent),
+    linear-gradient(125deg,var(--smoke-tone),var(--veil)),
+    url("./images/liquid-glass-smoke.webp") center / cover no-repeat;
+}
+
+
+:root:root:root :is(body, .auth-backdrop) {
+  background: var(--liquid-wallpaper);
+  background-color: var(--smoke-ground);
+}
+
+:root:root:root :is(
+  .app-shell, .scene-stage, .app-frame, .home-layout, .workspace, .scene-home-page,
+  .collection-page, .detail-page, .netdisk-page, .profile-page, .settings-page,
+  .management-page, .tool-page, .new-tab-page, .site-page, .site-frame-shell, .auth-screen
+) {
+  background: transparent;
+}
+
+:root:root:root [data-liquid-surface] {
+  --liquid-fill: var(--liquid-tint);
+  --liquid-luster: linear-gradient(151deg, var(--liquid-highlight), transparent 34%, transparent 71%, var(--liquid-spectrum));
+  background: var(--liquid-luster), var(--liquid-fill);
+  border-color: var(--liquid-rim);
+  box-shadow: var(--liquid-edge);
+}
+
+:root:root:root [data-liquid-surface="bar"] {
+  --liquid-fill: var(--liquid-tint-raised);
+  --liquid-luster: linear-gradient(180deg, var(--liquid-highlight), transparent 76%);
+}
+
+:root:root:root [data-liquid-surface="card"] {
+  --liquid-fill: var(--liquid-tint-card);
+
+  box-shadow: var(--liquid-edge), 0 8px 22px var(--liquid-shadow);
+}
+
+:root:root:root [data-liquid-surface="inset"] {
+  --liquid-fill: var(--liquid-control);
+  --liquid-luster: linear-gradient(169deg, var(--liquid-highlight), transparent 56%);
+  border-color: color-mix(in srgb, var(--liquid-rim), transparent 35%);
+}
+
+:root:root:root [data-liquid-surface="panel"] {
+  box-shadow: var(--liquid-edge), 0 12px 32px var(--liquid-shadow);
+}
+
+:root:root:root [data-liquid-surface="dialog"] {
+  --liquid-fill: var(--liquid-dialog);
+  box-shadow: var(--liquid-edge), 0 20px 54px var(--liquid-shadow);
+}
+
+:root:root:root :is([data-liquid-surface="control"], [data-liquid-surface="lens"]) {
+  --liquid-fill: var(--liquid-control);
+}
+
+:root:root:root [data-liquid-surface="lens"] {
+  --liquid-fill: var(--liquid-tint-card);
+  --liquid-luster: linear-gradient(180deg, var(--liquid-highlight), transparent 35%, var(--liquid-spectrum));
+  box-shadow: var(--liquid-edge), 0 3px 12px var(--liquid-shadow);
+}
+
+:root:root:root [data-liquid-surface="card"]:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--category-enamel, var(--liquid-focus)), var(--liquid-rim) 32%);
+  box-shadow: var(--liquid-edge), 0 12px 28px var(--liquid-shadow);
+}
+
+:root:root:root [data-liquid-surface]:is(.auth-content, .envelope-home-heading) {
+  border-color: var(--liquid-rim);
+}
+
+:root:root:root .auth-content {
+  transform: none;
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--liquid-rim) transparent;
+}
+
+:root:root:root .auth-screen {
+  padding-block: 52px 12px !important;
+}
+
+:root:root:root .auth-content :is(.auth-footnote, .auth-offline-entry small, .auth-form-help, .auth-field-help, .auth-quick-register small) {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+:root:root:root .auth-content .auth-offline-entry { padding: 4px 8px; border-radius: 8px; }
+
+:root:root:root .envelope-home-heading h1 {
+  color: var(--liquid-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none;
+}
+
+:root:root:root .envelope-home-heading h1 span {
+  color: var(--blue) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+:root:root:root .envelope-home-heading :is(p, .scene-home-eyebrow) {
+  color: var(--liquid-ink);
+}
+
+:root:root:root .envelope-home-heading .home-quote footer { color: var(--liquid-muted); }
+
+:root:root:root .envelope-home-heading .scene-home-eyebrow {
+  background: var(--liquid-well);
+  border-color: var(--liquid-rim);
+}
+
+:root:root:root :is(.window-actions, .auth-window-actions, .address-toolbar) button:hover:not(:disabled),
+:root:root:root [data-liquid-surface="control"]:is(.is-active, :focus-within, :hover) {
+  background: var(--liquid-glint, linear-gradient(transparent, transparent)),
+    linear-gradient(135deg, color-mix(in srgb, var(--blue), transparent 74%), transparent), var(--liquid-control);
+  border-color: color-mix(in srgb, var(--blue), var(--liquid-rim) 52%);
+  color: var(--ink);
+}
+
+:root:root:root :is(.window-exit-button, #authExitButton):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger), var(--liquid-solids) 48%);
+  color: var(--liquid-ink);
+}
+
+:root:root:root :is(.auth-submit, .action-primary, .player-primary, .hero-primary,
+  .home-search-submit, .envelope-home-heading .scene-home-action,
+  #saveSettingsButton, #profileSaveButton) {
+  background: linear-gradient(158deg, rgb(218 246 255 / 16%), transparent 46%, var(--liquid-spectrum)), var(--air-primary);
+  color: var(--air-on-primary);
+  -webkit-text-fill-color: currentColor;
+  border-color: color-mix(in srgb, var(--blue), var(--liquid-rim) 60%);
+  box-shadow: inset 0 1px 0 rgb(235 252 255 / 46%), inset 0 -1px 4px var(--liquid-trim), 0 5px 16px var(--liquid-shadow);
+}
+
+:root:root:root :is(.auth-submit, .action-primary, .player-primary, .hero-primary,
+  .home-search-submit, .envelope-home-heading .scene-home-action, #saveSettingsButton, #profileSaveButton):hover:not(:disabled) {
+  background-color: var(--air-primary);
+  color: var(--air-on-primary);
+}
+
+:root:root:root :is(.app-shell, .auth-screen, [data-liquid-surface="dialog"])
+  :is(button, a[href], input, textarea, select, [role="tab"]):not(.home-search-field *, .address-location *):focus-visible {
+  outline: 2px solid var(--liquid-focus);
+  outline-offset: 2px;
+}
+
+/* The search and address field rings follow the shape of the enclosing glass. */
+:root:root:root :is(.home-search-field, .address-location):focus-within {
+  border-color: var(--liquid-focus);
+  box-shadow: var(--liquid-edge), 0 0 0 2px color-mix(in srgb, var(--liquid-focus), transparent 72%);
+}
+
+:root:root:root :is(.browser-tab-pinned, .browser-tab, .catalog-tab):is(.is-active, [aria-selected="true"]) {
+  --liquid-control: color-mix(in srgb, var(--blue) 18%, var(--liquid-label));
+  box-shadow: inset 0 1px 0 var(--liquid-shine), inset 0 -2px 0 color-mix(in srgb, var(--blue), transparent 19%);
+}
+
+:root:root:root :is(.browser-tab-pinned, .browser-tab, .browser-tab-add, .browser-tabs-overview-button, .catalog-tab) {
+  --liquid-fill: var(--liquid-label);
+  --liquid-luster: linear-gradient(160deg, var(--liquid-highlight), transparent 48%);
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+  transition-property: border-color, box-shadow;
+}
+
+:root:root:root .browser-tab :is(.browser-tab-label, .browser-tab-close) {
+  color: inherit;
+}
+
+:root:root:root :is(.home-envelope-favorite, .feature-favorite) {
+  color: var(--muted);
+  background: var(--liquid-label);
+  transition-property: transform, border-color;
+}
+
+:root:root:root :is(.home-envelope-favorite, .feature-favorite).is-favorite {
+  color: var(--gold);
+}
+
+:root:root:root :is(.subpage-heading, .detail-meta-grid, .head-stats, .history-empty,
+  .history-preview-heading, .tool-page-hint, .management-feedback, .map-rotation-order,
+  #heroFeatureCount, #homeLoadStatus, #weatherLabel) {
+  color: var(--muted);
+}
+
+:root:root:root :is(.detail-meta-grid, .head-stats, .history-preview-heading, .empty-results) small {
+  color: var(--muted);
+}
+
+:root:root:root :is(.detail-meta-grid > div, .head-stats, .history-empty, .empty-results, .map-rotation-order) {
+  background: var(--liquid-label);
+}
+
+:root:root:root :is(.netdisk-source-link, .management-eyebrow, #openHistoryButton, #enterOfflineButton, #accountAvatar) {
+  color: var(--blue);
+}
+
+:root:root:root :is(.address-toolbar, .window-actions, .auth-window-actions) button:enabled {
+  color: var(--ink);
+}
+
+:root:root:root :is(.app-shell, .auth-screen, [data-liquid-surface="dialog"])
+  :is(button, input, textarea, select):disabled:not(.icon-button, .browser-action) {
+  color: var(--muted);
+  -webkit-text-fill-color: currentColor;
+  background: var(--liquid-label);
+  opacity: .88;
+}
+
+:root:root:root :is(.management-feedback, .tool-page-hint, #heroFeatureCount) {
+  background: var(--liquid-label);
+  border-radius: 8px;
+  padding: .2em .55em;
+}
+
+:root:root:root [data-liquid-surface="inset"]:is(:hover, :focus-within) {
+  border-color: var(--liquid-rim);
+}
+
+:root:root:root :is(.app-shell, .auth-screen, [data-liquid-surface="dialog"])
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select) {
+  background: var(--liquid-well);
+  border-color: var(--liquid-rim);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px var(--liquid-trim);
+}
+
+:root:root:root :is(.app-shell, .auth-screen, [data-liquid-surface="dialog"])
+  :is(input, textarea)::placeholder {
+  color: var(--faint);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+}
+
+:root:root:root :is(.app-shell, .auth-screen) :is(.address-location, .home-search-field) :is(input, textarea) {
+  background: transparent;
+  box-shadow: none;
+}
+
+:root:root:root :is(.address-location, .home-search-field) {
+  --liquid-fill: var(--liquid-label);
+}
+
+:root:root:root :is(.action-secondary, .back-button, .home-load-more, .netdisk-open-button, .netdisk-clear-button,
+  .profile-editor button, .settings-card button, .player-community button, .player-editor button,
+  .we-card button, .downloads-dialog button, .credentials-actions button, .site-warning-actions button):not(
+  .action-primary, .player-primary, .we-primary, .is-danger, .danger, [data-danger], #credentialDoneButton, #profileSaveButton, #saveSettingsButton
+):not(:hover, :active) {
+  background: var(--liquid-control);
+  border-color: var(--liquid-rim);
+  box-shadow: var(--liquid-edge);
+}
+
+:root:root:root :is(.cs2-modal-overlay, .credentials-overlay, .downloads-overlay,
+  .site-warning-overlay, .community-prompt-overlay) {
+  background: radial-gradient(ellipse at 50% 34%, transparent, var(--liquid-scrim)), var(--liquid-scrim);
+}
+
+:root:root:root dialog[data-liquid-surface="dialog"]::backdrop {
+  background: var(--liquid-scrim);
+}
+
+:root:root:root :is(.site-placeholder, .auth-mode-switch) {
+  background-color: transparent;
+}
+
+:root:root:root :is(.placeholder-icon, .new-tab-mark) {
+  color: var(--liquid-focus);
+  background: linear-gradient(150deg, var(--liquid-highlight), transparent 60%), var(--liquid-control);
+  border-color: var(--liquid-rim);
+  box-shadow: var(--liquid-edge), 0 6px 18px var(--liquid-shadow);
+}
+
+:root[data-lightweight="true"]:root:root :is([data-liquid-surface="panel"], [data-liquid-surface="card"], [data-liquid-surface="dialog"]) {
+  --liquid-fill: var(--liquid-solids);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:root:root [data-liquid-surface] {
+    --liquid-fill: var(--liquid-solids);
+  }
+}
+
+/* The backdrop is blended independently of the text and controls. */
+:root:root:root :is(body,.auth-backdrop) {
+  background-blend-mode:normal,normal,normal,luminosity;
+  background-color:var(--wall-base);
+  color:var(--ink);
+}
+:root:root:root :is(.hero-feature-zone,.player-letters-page,.notebook-page,.subpage,.site-placeholder,.app-frame,.auth-screen) {
+  background:transparent;
+}
+:root:root:root :is(.archisvaze-svg-defs) { position:absolute;pointer-events:none }
+:root:root:root .envelope-home-heading::before {display:none}
+:root:root:root [data-liquid-surface] {
+
+  --material:linear-gradient(149deg,var(--liquid-highlight),transparent 30%,transparent 70%,var(--liquid-spectrum));
+  --reflection:radial-gradient(ellipse 56% 135% at 12% -12%,var(--glint),transparent 79%);
+  background:var(--reflection),var(--material),var(--liquid-fill);
+  border-color:var(--liquid-rim);
+}
+:root:root:root [data-liquid-surface]:is([data-liquid-surface="panel"],[data-liquid-surface="card"],[data-liquid-surface="dialog"]) {
+  border-width:1px;
+  box-shadow:var(--liquid-edge),0 10px 30px var(--liquid-shadow);
+}
+:root:root:root [data-liquid-surface="panel"] { --liquid-fill:var(--liquid-tint) }
+:root:root:root [data-liquid-surface="bar"] {
+  --reflection:linear-gradient(180deg,var(--liquid-highlight),transparent 74%);
+  --material:linear-gradient(112deg,var(--liquid-spectrum),transparent 56%);
+}
+:root:root:root [data-liquid-surface="dialog"] {
+  box-shadow:var(--liquid-edge),0 24px 68px var(--liquid-shadow),0 3px 12px var(--liquid-shadow);
+}
+:root:root:root [data-liquid-surface="inset"] {
+  --reflection:linear-gradient(180deg,var(--liquid-spectrum),transparent);
+  --material:linear-gradient(165deg,var(--liquid-spectrum),transparent 52%);
+  box-shadow:inset 0 1px var(--liquid-highlight);
+  border-color:var(--line);
+}
+:root:root:root :is(.airlight-tool-icon,.detail-icon,.feature-icon,.profile-avatar,.account-avatar,.placeholder-icon) {
+  background:linear-gradient(138deg,var(--liquid-highlight),transparent 67%),var(--accent-soft);
+  box-shadow:var(--liquid-edge);border-color:var(--liquid-rim);color:var(--accent);
+}
+:root:root:root :is(.feature-card,.home-envelope,.hero-feature-card) {
+  --category-enamel:var(--metal); --card-accent:var(--accent); --envelope-accent:var(--accent);
+}
+:root:root:root :is(.address-location,.home-search-field) {--liquid-fill:var(--liquid-well)}
+:root:root:root :is(.account-popover,.all-tabs-dialog,.downloads-dialog,.cs2-modal,.site-warning-dialog,dialog) {
+  color:var(--ink);
+}
+:root:root:root :is(.browser-tab,.browser-tab-pinned,.catalog-tab,.mode-switch-button,.notebook-tab-item,.management-user,.auth-mode-switch button,.management-filter):is(.is-active,[aria-selected="true"],[aria-pressed="true"],.is-selected) {
+  background:linear-gradient(140deg,var(--accent-soft),var(--liquid-highlight)),var(--liquid-control);
+  border-color:color-mix(in srgb,var(--accent) 59%,transparent);
+  color:var(--accent);box-shadow:var(--liquid-edge),inset 0 -2px var(--accent);
+}
+:root:root:root :is(.topbar,.auth-window-bar)::after {background:linear-gradient(90deg,transparent,var(--liquid-shine),transparent)}
+:root:root:root :is(.auth-submit,.action-primary,.player-primary,.hero-primary,.home-search-submit,
+ .envelope-home-heading .scene-home-action,#webExtensionsDialog .we-primary,#saveSettingsButton,#profileSaveButton,#credentialDoneButton):not(:disabled,.is-danger,.danger,.cs2-danger,[data-danger]) {
+  background:linear-gradient(164deg,#fff2,transparent 54%,#66300012),var(--air-primary);
+  box-shadow:inset 0 1px 1px #fff6,inset 0 -2px 3px #441d0026,0 4px 12px var(--liquid-shadow);
+  color:var(--air-on-primary);border-color:var(--metal);-webkit-text-fill-color:currentColor;
+  animation:none;
+}
+:root:root:root :is(.auth-submit,.action-primary,.player-primary,.hero-primary,.home-search-submit,
+ .scene-home-action,#webExtensionsDialog .we-primary,#saveSettingsButton,#profileSaveButton,#credentialDoneButton):enabled:hover:not(.danger,.cs2-danger,.is-danger,[data-danger]) {
+  background-color:color-mix(in srgb,var(--air-primary),var(--air-on-primary) 6%);
+}
+:root:root:root :is(.map-rotation-map-row,.map-rotation-available-row,.all-tabs-row,.management-user,.download-row):hover {
+  --liquid-fill:var(--accent-soft);border-color:var(--accent);
+}
+:root:root:root :is(.map-rotation-map-row,.map-rotation-available-row):has(input:checked) {
+  border-color:var(--accent);box-shadow:inset 3px 0 var(--accent);
+}
+:root:root:root :is(select option,select optgroup) {background:var(--liquid-solids);color:var(--ink)}
+:root:root:root :is(input,progress){accent-color:var(--accent)}
+:root:root:root :is(.detail-title-line h1,#authTitle span,#detailTitle,.page-title,.settings-card h2,.home-quote p,.bili-hero h1,.xcm-hero h1) {
+  color:var(--ink);-webkit-text-fill-color:currentColor;background-image:none;text-shadow:none;
+}
+:root:root:root :is(.settings-card,.comments-panel,.profile-editor,.detail-card) :is(code,pre) {
+  background-color:var(--liquid-well);color:var(--ink);border-color:var(--line)
+}
+:root:root:root #notebookPage :is(.notebook,dialog) {
+  --note-paper:var(--liquid-label); --note-ground:var(--liquid-control);
+  --note-green-soft:var(--accent-soft);
+}
+:root:root:root #notebookPage .notebook-card.is-selected[data-liquid-surface] {
+  --liquid-fill:var(--accent-soft);border-color:var(--accent);
+}
+:root:root:root :is(.toast,.toast-message,.management-feedback,.tool-page-hint) {
+  background-color:var(--liquid-dialog);border-color:var(--liquid-rim);
+}
+
+:root:root:root :is(.auth-screen,.app-shell) :is(.statusbar,.history-empty,.management-empty,.map-rotation-no-maps) {
+  background-color:var(--liquid-label);color:var(--muted);
+}
+:root:root:root :is(.home-envelope,.feature-card,.hero-feature-card,.player-card,.web-bookmark-card):is(:hover,:focus-within){
+  border-color:var(--metal);box-shadow:var(--liquid-edge),0 12px 30px var(--liquid-shadow);
+}
+:root:root:root :is(.management-danger,.cs2-danger,.danger,.is-danger,[data-danger]):not(:disabled) {
+  color:var(--danger);border-color:color-mix(in srgb,var(--danger) 48%,transparent);
+  background:color-mix(in srgb,var(--danger) 10%,var(--liquid-solids));
+}
+:root:root:root .envelope-home-heading {border-radius:24px}
+:root:root:root .auth-content {border-radius:22px}
+:root:root:root :is(.auth-mode-switch,.address-location,.home-search-field) {box-shadow:var(--liquid-edge)}
+:root:root:root :is(.settings-footer,.all-tabs-dialog,.account-popover){--liquid-fill:var(--liquid-dialog)}
+:root:root:root[data-lightweight="true"] :is(body,.auth-backdrop) {background:var(--bg)}
+:root:root:root[data-lightweight="true"] [data-liquid-surface] {
+  --reflection:linear-gradient(transparent,transparent);box-shadow:inset 0 1px var(--liquid-highlight)
+}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce) {
+  :root:root:root :is(body,.auth-backdrop){background:var(--bg)}
+  :root:root:root [data-liquid-surface] {
+    --liquid-fill:var(--liquid-solids);--material:linear-gradient(transparent,transparent);
+    --reflection:linear-gradient(transparent,transparent);backdrop-filter:none;
+    border-color:var(--muted);box-shadow:none;
+  }
+}
+
+
+@media (forced-colors: active) {
+  :root:root:root :is(body, .auth-backdrop, [data-liquid-surface]) {
+    background-image:none !important;backdrop-filter:none !important;
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+    box-shadow: none;
+  }
+  :root:root:root :is(button, a[href], input, textarea, select, [role="tab"]):focus-visible {
+    outline-color: Highlight;
+  }
+  :root:root:root :is(.home-search-field, .address-location):focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+/* Keep the brand and subtitle together on laptop screens. */
+@media (min-width:821px) and (max-width:1240px) {
+  :root:root:root .envelope-home-heading {
+    grid-template-columns:minmax(290px,1.15fr) minmax(0,1fr) max-content;
+    gap:18px; padding-inline:clamp(22px,3vw,38px);
+  }
+  :root:root:root .envelope-home-heading h1 {font-size:clamp(34px,3.85vw,46px);letter-spacing:.015em}
+  :root:root:root .envelope-home-heading h1 span {font-size:16px;letter-spacing:.025em}
+}
+@media (min-width:481px) and (max-width:820px) {
+  :root:root:root .envelope-home-heading h1 {font-size:clamp(26px,4.6vw,36px)}
+  :root:root:root .envelope-home-heading h1 span {font-size:14px;letter-spacing:0}
+}
+:root:root:root :is(.detail-meta-grid,.map-rotation-pool-heading)[data-liquid-surface="lens"] {
+  border-radius:12px; --liquid-fill:var(--liquid-control);
+}
+:root:root:root .map-rotation-pool-heading[data-liquid-surface="lens"] {padding:9px 12px}
+
+/* Archis Vaze default finish. Static background: bake the edge once, never
+   re-sample a full scrolling list. Dialogs refract the changing scene below. */
+:root:root:root {
+  --av-shadow:inset 0 0 20px -5px #fff,0 4px 24px rgba(0,0,0,.18);
+  --av-tint:rgba(255,255,255,.06);
+}
+@media (forced-colors:none) and (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference) {
+  :root:root:root:not([data-lightweight="true"]) [data-liquid-surface]:is(
+    [data-liquid-surface="panel"],[data-liquid-surface="card"],[data-liquid-surface="lens"],
+    [data-liquid-surface="bar"],[data-liquid-surface="dialog"]
+  ) {
+    --av-map:url("./images/workshop-panel.png");
+    background:var(--av-map) center/100% 100% no-repeat,
+      linear-gradient(var(--av-tint),var(--av-tint)),var(--liquid-fill);
+    box-shadow:var(--av-shadow);
+    border-color:var(--liquid-rim);
+  }
+  :root:root:root:not([data-lightweight="true"]) [data-liquid-surface]:is([data-liquid-surface="card"],.account-card) {
+    --av-map:url("./images/workshop-card.png");
+  }
+  :root:root:root:not([data-lightweight="true"]) [data-liquid-surface]:is([data-liquid-surface="lens"],[data-liquid-surface="bar"]) {
+    --av-map:url("./images/workshop-bar.png");
+    box-shadow:inset 0 0 10px -4px #ffffff82,0 2px 8px var(--liquid-shadow);
+  }
+  :root:root:root:not([data-lightweight="true"]) [data-liquid-surface]:is(.envelope-home-heading,.app-update-card,.management-toolbar) {
+    --av-map:url("./images/workshop-wide.png");
+  }
+  :root:root:root:not([data-lightweight="true"]) [data-liquid-surface="inset"] {
+    background-color:var(--av-tint);box-shadow:inset 0 1px var(--line);
+  }
+  :root:root:root:not([data-lightweight="true"]) [data-liquid-surface]:is(.envelope-home-heading,.auth-content,.home-envelope,.feature-card) {
+    --liquid-fill:transparent;
+  }
+  :root:root:root:not([data-lightweight="true"]) [data-liquid-surface]:is(.av-reference) {
+    --av-map:url("./images/workshop-default.png");
+    --liquid-fill:transparent;
+  }
+  @supports (backdrop-filter:url("#archisvaze-glass-filter")) {
+    :root:root:root:not([data-lightweight="true"],[data-effects-paused="true"])
+    [data-liquid-surface="dialog"]:is(.credentials-dialog,.site-warning-dialog,.community-prompt-dialog,.cs2-modal,.downloads-dialog,.av-reference,.account-popover) {
+      background:linear-gradient(var(--av-tint),var(--av-tint)),var(--av-safety,transparent);
+      backdrop-filter:url("#archisvaze-glass-filter");
+      box-shadow:var(--av-shadow);
+    }
+    :root:root:root [data-liquid-surface="dialog"]:not(.av-reference) {
+      --av-safety:color-mix(in srgb,var(--liquid-solids) 72%,transparent);
+    }
+  }
+}
+
+@media (forced-colors:none) and (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference) {
+/* Keep long scrollports independently composited. Do not promote each row. */
+:root:root body :is(.detail-page,.settings-page,.profile-page,.management-page,.player-letters-page,.collection-page,.notebook-page,.netdisk-page):not([hidden]) {
+  will-change:scroll-position,transform;
+}
+:root:root:root:not([data-lightweight="true"]) [data-liquid-surface]:is(.detail-card,.map-rotation-pool,.map-rotation-available,.player-community,.notebook-workspace-panel,.comments-panel,.management-panel,.settings-card) {
+  background-image:linear-gradient(var(--av-tint),var(--av-tint));
+  box-shadow:inset 0 0 20px -5px #ffffff80,0 4px 24px #0000002e;
+}
+:root:root:root:not([data-lightweight="true"]) [data-liquid-surface]:is(.map-rotation-pool,.map-rotation-available,.notebook-workspace-panel) {
+  box-shadow:var(--liquid-edge);background:var(--av-tint);
+}
+:root:root:root [data-liquid-surface="inset"]:is(.map-rotation-map-row,.map-rotation-available-row) {
+  background-image:none;box-shadow:none;
+}
+}
+
+/* Keep the scrolling hint without reserving a second permanent transformed
+   home layer. Subpages still use their independent scroll composites. */
+:root:root body .scene-home-page:not([hidden]) { will-change:scroll-position; }
+

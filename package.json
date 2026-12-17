@@ -1,0 +1,114 @@
+{
+  "name": "cs2-bot-workshop",
+  "type": "module",
+  "productName": "CS2人机工坊",
+  "version": "1.0.4",
+  "description": "面向 CS2 人机玩家的 Windows 插件工具，支持人机增强、库存换肤和地图轮换。",
+  "main": "src/main.cjs",
+  "author": "凉拌娱乐",
+  "repository": "https://github.com/YuGeYu/CS2-Bot-Workshop.git",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "test:web-extensions": "node --test tools/web-extensions.test.cjs && node tools/web-extensions-runtime.cjs",
+    "test:tool-pages": "node tools/independent-tool-tabs-runtime.cjs",
+    "test:resource-tabs": "node tools/resource-tabs-runtime.cjs --native",
+    "test:milestones": "node --test tools/milestone-hooks.test.cjs && node tools/spectrum-runtime-check.cjs",
+    "test:airlight": "node tools/airlight-runtime-check.cjs",
+    "test:search-intent": "node --test tools/search-intent.test.cjs",
+    "preview:airlight": "node tools/airlight-runtime-check.cjs --preview",
+    "test:translation": "node tools/airlight-runtime-check.cjs --search-only",
+    "preview:translation": "node tools/airlight-runtime-check.cjs --search-only --preview",
+    "prepare:bilidesk": "node tools/prepare-bilidesk.cjs",
+    "test:bilidesk": "node --test tools/bilidesk-manager.test.cjs && node tools/bilidesk-runtime.cjs",
+    "preview:bilidesk": "node tools/bilidesk-runtime.cjs --preview --ui-only",
+    "prepare-assets": "node tools/create-assets.cjs",
+    "start": "node start.cjs",
+    "test:cs2-uninstall": "node tools/cs2-uninstall-runtime-check.cjs",
+    "preview:cs2-uninstall": "node tools/cs2-uninstall-runtime-check.cjs --preview",
+    "prepare:opensource": "node tools/prepare-open-source.cjs",
+    "test": "node --test tools/site-policy.test.cjs tools/netdisk.test.cjs tools/cs2-transaction.test.cjs tools/cs2-uninstall.test.cjs tools/map-rotation.test.cjs tools/wukong-installer.test.cjs && node tools/renderer-smoke.cjs && node tools/_ui-runtime-check.cjs && node tools/community-prompt-runtime.cjs && node tools/startup-login-runtime.cjs && node tools/cs2-install-runtime-check.cjs && node tools/spectrum-runtime-check.cjs && node --check src/celebration.js && node --check src/catalog.js && node --check src/renderer.js && node --check src/main.cjs && node --check src/preload.cjs && node --check src/site-preload.cjs && node --check src/features.js && node --check src/wukong-installer.cjs && node --check src/wukong-ui.js",
+    "dist": "npm run prepare:map-rotation && npm run prepare-assets && electron-builder --dir --win --x64 && node tools/build-direct-installer.cjs",
+    "build:internal-test": "node tools/build-player-internal-test.cjs",
+    "pack": "electron-builder --dir --win --x64",
+    "prepare:inventory": "node tools/prepare-inventory.cjs",
+    "prepare:map-rotation": "node tools/build-map-rotation.cjs",
+    "test:map-rotation": "node --test tools/map-rotation.test.cjs",
+    "test:inventory": "node --test tools/cs2-loader.test.cjs tools/inventory-coexist.test.cjs && node tools/inventory-runtime-check.cjs",
+    "preview:inventory": "node tools/inventory-runtime-check.cjs --preview",
+    "prepare:demo": "node tools/prepare-demo.cjs",
+    "test:demo": "node --test tools/demo-coexist.test.cjs tools/demo-gui.test.cjs && node tools/demo-runtime-check.cjs",
+    "preview:demo": "node tools/demo-runtime-check.cjs --preview",
+    "prepare:xcmusic": "node tools/prepare-xcmusic.cjs",
+    "test:xcmusic": "node --test tools/xcmusic-manager.test.cjs && node tools/xcmusic-runtime.cjs",
+    "preview:xcmusic": "node tools/xcmusic-runtime.cjs --preview",
+    "check:resources": "node tools/check-resource-policy.cjs",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "cf": "^1.0.0-rc.2",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.15.3",
+    "sharp": "0.35.5",
+    "wrangler": "^4.166.0"
+  },
+  "build": {
+    "appId": "cn.rainalley.letters",
+    "productName": "CS2人机工坊",
+    "directories": {
+      "output": "release"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "files": [
+      "src/**/*",
+      "!src/app-update-install.ps1",
+      "assets/**/*",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "package.json",
+      "!assets/clients/BiliDesk-win-x64.zip",
+      "!assets/clients/XCMusic-win-x64.zip",
+      "!assets/plugins/cs2-shared-runtime.zip",
+      "!assets/plugins/demotracer-css-v1.7.1.zip",
+      "!assets/plugins/demotracer-gui-*.exe",
+      "!assets/plugins/demotracer-source/**/*",
+      "!assets/plugins/demotracer-desktop/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "executableName": "CS2人机工坊",
+      "icon": "assets/rain-alley.ico"
+    },
+    "nsis": {
+      "warningsAsErrors": false,
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CS2人机工坊",
+      "script": "installer.nsi",
+      "installerIcon": "assets/rain-alley.ico",
+      "uninstallerIcon": "assets/rain-alley.ico",
+      "installerHeader": "assets/installer-header.bmp",
+      "installerSidebar": "assets/installer-sidebar.bmp"
+    },
+    "beforePack": "tools/check-resource-policy.cjs"
+  },
+  "dependencies": {
+    "@sweetalert2/theme-dark": "5.0.26",
+    "jquery": "3.6.0",
+    "js-md5": "0.7.3",
+    "js-sha256": "0.11.1",
+    "sweetalert2": "11.4.8"
+  }
+}
+

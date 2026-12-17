@@ -1,0 +1,104 @@
+/* Workshop palette: opaque surfaces, selection by shape and colour. */
+:root:root:root{
+ color-scheme:dark;
+ --bg:#171a20;--surface:#20242c;--surface-2:#282d36;--surface-3:#323947;--line:#3b4250;
+ --ink:#f1f4fb;--muted:#c0c8d7;--faint:#a6b2c6;--accent:#9dbfff;--accent-2:#edabd2;
+ --blue:var(--accent);--purple:#c6b5ff;--gold:var(--accent-2);--metal:var(--line);--ruby:#ff9fae;
+ --status-good:var(--accent);--accent-soft:#303e59;--danger:#ff9ba8;
+ --air-primary:#3d62b6;--air-on-primary:#fff;--shadow:none;
+ --wb-bg:linear-gradient(122deg,#181b21,#1c2028 61%,#23222b);
+ --wb-card:linear-gradient(112deg,#222730,#242731 80%,#292833);
+ --wb-hover:linear-gradient(106deg,#303f5e,#37364c);
+ --spectrum:linear-gradient(113deg,#456ac7,#7955b5);
+ --display:"Microsoft YaHei UI","Segoe UI",sans-serif;
+}
+:root:root:root[data-theme=light]{
+ color-scheme:light;
+ --bg:#f4f6fb;--surface:#fff;--surface-2:#f0f3f9;--surface-3:#e2e8f3;--line:#d5ddec;
+ --ink:#1b263c;--muted:#465674;--faint:#596784;--accent:#254fa4;--accent-2:#954675;
+ --ruby:#a83756;--purple:#604599;--danger:#a72945;--accent-soft:#e4ecfd;
+ --wb-bg:linear-gradient(125deg,#f1f5fc,#f7f8fb 65%,#f7f1f7);
+ --wb-card:linear-gradient(109deg,#fff,#fafbff 77%,#fbf8ff);
+ --wb-hover:linear-gradient(106deg,#dae8ff,#ece7ff);
+}
+:root:root:root:root body *,
+:root:root:root:root body *::before,:root:root:root:root body *::after,
+:root:root:root:root body dialog::backdrop{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important
+}
+:root:root:root body :is(button,a,.detail-card,.settings-card,.wbTool):is(:hover,:active){
+ transform:none!important;filter:none!important
+}
+:root body :is(button,a,input,textarea,select):focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+:root body input[type=checkbox]{accent-color:var(--air-primary)}
+:root body :is(.topbar,.auth-window-bar,.settings-footer,.auth-content,.detail-card,.settings-card)::after,
+:root body :is(.detail-card,.settings-card,.auth-content,.auth-backdrop)::before{content:none!important}
+:root:root:root body :is(.auth-backdrop,.auth-screen,.scene-stage,.workspace,.home-layout,.detail-page,.profile-page,.netdisk-page,.management-page,.player-letters-page,.notebook-page){background:var(--wb-bg)!important;color:var(--ink)}
+:root:root:root body :is(.detail-card,.comments-panel,.auth-content,.profile-heading,.profile-editor,.profile-custom,.netdisk-input-card,.netdisk-results-card,.netdisk-notes,.player-community,.player-card,.player-editor,.management-panel,.management-card,.management-release-panel,.downloads-dialog,.credentials-dialog,.site-warning-dialog,.all-tabs-dialog,.cs2-modal,.xc-card,.bili-card,#webExtensionsDialog,#wbEditor,#wbMenu){
+ background:var(--wb-card)!important;color:var(--ink);border:1px solid var(--line)!important;border-radius:14px
+}
+:root:root:root body :is(.action-primary,.auth-submit,.player-primary,.wbPrimary,#credentialDoneButton,#saveSettingsButton,#profileSaveButton,#saveAccountButton,#siteWarningOpen){
+ background:var(--spectrum)!important;border-color:transparent!important;color:white!important;-webkit-text-fill-color:white!important
+}
+:root body :is(.browser-tab.is-active,.detail-status.is-installed,.is-bookmarked,.is-enabled){background:var(--wb-hover)!important;color:var(--accent)!important}
+:root body.wbActive #wbSide,body.wbActive #sceneStage>.topbar{background:var(--wb-card)!important}
+body.wbActive #wbSide .wbRail{background:var(--wb-bg)}
+#wbList .wbTool[aria-current=true],#sceneStage .wbSettingsNav button[aria-current=true]{
+ color:var(--accent)!important;background:var(--wb-hover)!important;border-inline-start:3px solid var(--accent)!important;font-weight:650
+}
+#wbList .wbTool[aria-current=true] strong{font-weight:700}
+#sceneStage .wbSettingsNav button{flex:none;border-inline-start:3px solid transparent;color:var(--muted);padding:12px 14px}
+#sceneStage .wbSettingsNav button:hover{background:var(--surface-3)}
+body[data-pane=settings] #settingsPage .settings-card:not([data-selected]),
+body[data-pane=settings] #settingsPage .settings-grid:not(:has([data-selected])),
+body[data-pane=settings] #settingsPage .wbExtras:not(:has([data-selected])),
+body[data-pane=settings] #settingsPage:not(:has(.settings-grid [data-selected]:not(.account-settings-card,.community-links-card,.privacy-tools-card))) .settings-footer{
+ display:none!important
+}
+body[data-pane=settings] #settingsPage{display:block;overflow-y:auto;height:100%;padding:32px clamp(24px,4vw,64px) 46px}
+body[data-pane=settings] #settingsPage[hidden]{display:none!important}
+body[data-pane=settings] #settingsPage .settings-card[data-selected]{border:1px solid var(--line);border-radius:14px;padding:clamp(20px,2.7vw,38px);margin:0}
+body[data-pane=settings] #settingsPage h2{color:var(--ink);letter-spacing:.02em}
+body[data-pane=settings] #settingsPage :is(label,.setting-toggle strong,p){font-size:14px;line-height:1.75}
+body[data-pane=settings] #settingsPage :is(small,.setting-help){font-size:13px;color:var(--muted)}
+body[data-pane=settings] #settingsPage .settings-footer{position:static;padding:14px 0;margin:0;border:0;background:none!important}
+body[data-pane=settings] #settingsPage :is(input:not([type=checkbox]),textarea,select){
+ color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px
+}
+body[data-pane=settings] #wbSystemBrowser{appearance:none;flex:none;position:relative;width:46px;height:26px;border-radius:14px;background:var(--surface-3);border:1px solid var(--faint);cursor:pointer}
+#wbSystemBrowser:after{content:'';position:absolute;inset:3px auto auto 3px;width:18px;height:18px;border-radius:50%;background:var(--muted)}
+body[data-pane=settings] #wbSystemBrowser:checked{background:var(--air-primary);border-color:var(--air-primary)}
+#wbSystemBrowser:checked:after{left:23px;background:white}
+#wbWebStatus:empty{display:none}
+body.wbActive[data-pane=browser] #sceneStage .titlebar-drag{flex:0 1 auto}
+body.wbActive[data-pane=browser] #sceneStage #browserTabs{display:flex!important;flex:1;min-width:0}
+body.wbActive[data-pane=browser] #sceneStage #settingsButton{display:inline-flex!important}
+body.wbActive[data-pane=browser] #sceneStage>.address-toolbar{position:absolute;display:flex!important;align-items:center;z-index:8;height:52px;border-bottom:1px solid var(--line)}
+body.wbActive[data-pane=browser] #sceneStage>.home-layout{top:calc(var(--wb-top) + 52px)!important}
+body[data-pane=browser] #addressForm{min-width:0;flex:1;background:var(--surface-2);color:var(--ink)}
+body[data-pane=browser] #newTabPage:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:15px;height:100%;overflow:auto;padding:42px 32px;background:var(--wb-bg);color:var(--ink)}
+#newTabPage>*{flex:none}
+#newTabPage :is(.home-search-form,.home-search-options,#webShelf){width:min(800px,100%);margin:0}
+#newTabPage .home-search-form{display:flex;gap:12px}
+#newTabPage .home-search-field{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding-inline:14px}
+#newTabPage #homeSearchInput{width:100%;background:none;color:var(--ink);border:none;resize:none}
+#newTabPage .home-search-options{display:flex;gap:20px;color:var(--muted)}
+#newTabPage svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+#webShelf h2{font-size:15px;margin:22px 0 9px;color:var(--muted)}
+#webShelf span{display:inline-flex;max-width:100%;background:var(--wb-card);border:1px solid var(--line);margin:4px 8px 4px 0;border-radius:9px}
+#webShelf button,#newTabPage .home-search-submit{padding:11px 15px;color:var(--ink);border:none;cursor:pointer;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--wb-card)}
+#webShelf button:hover,#newTabPage .home-search-submit:hover{background:var(--wb-hover)}
+
+:root:root:root{--porcelain:var(--wb-card);--fired-cobalt:var(--spectrum);--success:var(--accent);--warning:var(--accent-2)}
+body.wbActive #sceneStage .window-actions{margin-inline-start:auto}
+body.wbActive:not([data-pane=browser]) #browserTabs:not(:has(.browser-tab)){display:none!important}
+body.wbActive #sceneStage .brand-copy strong{white-space:nowrap}
+body.wbActive #sceneStage #accountCard[hidden]{display:none!important}
+#sceneStage .wbSettingsNav{scrollbar-gutter:stable;overscroll-behavior:contain}
+#sceneStage .wbSettingsNav h2{margin-block:8px 14px}
+#sceneStage .wbSettingsNav button{min-height:40px;line-height:1.4;padding-block:10px}
+body[data-pane=settings] #settingsPage .setting-toggle{display:flex;justify-content:space-between;gap:20px;align-items:center}
+body[data-pane=settings] #settingsPage .community-appreciation-image{max-width:min(100%,380px);height:auto}
+body[data-pane=browser] #sceneStage #sitePage:not([hidden]),body[data-pane=browser] #siteFrameShell{height:100%;width:100%;margin:0;padding:0}
+body[data-pane=browser] #sceneStage #browserTabs button{-webkit-app-region:no-drag}
+#newTabPage .home-search-option[hidden],#newTabPage .home-search-status[hidden]{display:none!important}

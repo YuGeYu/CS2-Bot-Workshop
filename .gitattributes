@@ -1,0 +1,14 @@
+* text eol=lf
+*.ai -text
+*.bmp -text
+*.dll -text
+*.exe -text
+*.icns -text
+*.ico -text
+*.jpg -text
+*.jpeg -text
+*.pdf -text
+*.png -text
+*.webp -text
+*.woff2 -text
+*.zip -text

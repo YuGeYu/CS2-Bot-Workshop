@@ -1,0 +1,189 @@
+{
+  "version": "CSS 1.0.381",
+  "archiveName": "cs2-runtime-1.0.381-overlay.zip",
+  "archiveSha256": "666ea83ea14eedd39c512b89d359791f8c3eca5cfadd7a2ae77f504478bf1412",
+  "archiveBytes": 17592969,
+  "sourceArchiveSha256": "8f6013be680236e47ff984e85ca9f6d06224e9f6cde2a293df7296639028b515",
+  "files": [
+    {
+      "path": "addons/counterstrikesharp/api/CounterStrikeSharp.API.deps.json",
+      "sha256": "67eadef863052a9a6404f7510c302316ec1604acb3cd6991f6538d98307e921e"
+    },
+    {
+      "path": "addons/counterstrikesharp/api/CounterStrikeSharp.API.dll",
+      "sha256": "a4e1982d2e130cfdd81c1a9562c016d65b2ce87c71611a7ee3bbd578d1af038e"
+    },
+    {
+      "path": "addons/counterstrikesharp/api/CounterStrikeSharp.API.pdb",
+      "sha256": "6436320c5176e8a4c955104e65634ec27e41478b3f8590cde59c28ed382aad5e"
+    },
+    {
+      "path": "addons/counterstrikesharp/api/CounterStrikeSharp.API.xml",
+      "sha256": "f0cd10d413ca25dab0afd970e9288d2bf7258dc7cbe95faabf25d81a2ba43b70"
+    },
+    {
+      "path": "addons/counterstrikesharp/bin/win64/counterstrikesharp.dll",
+      "sha256": "dba4ff1ac77816873dff4a17c9f1c4fd35cf08c9df4104cd3e7c73208bc12bb8"
+    },
+    {
+      "path": "addons/counterstrikesharp/gamedata/gamedata.json",
+      "sha256": "6fb5586e3cf39d1b4945fe0a020e698f1e74a887264759e423ffe7cb3ea336f9"
+    },
+    {
+      "path": "addons/counterstrikesharp/shared/BotControllerApi/BotControllerApi.dll",
+      "sha256": "3f7525f4ff32cb65cf91777b9cd5a0b34a0cd8566b7c011207c78f6c6c9b5827"
+    },
+    {
+      "path": "addons/counterstrikesharp/shared/BotHiderApi/BotHiderApi.deps.json",
+      "sha256": "6348766d4da49643978df8eea2723fbad8aa8ecf2173f35a80b32411a68a86ae"
+    },
+    {
+      "path": "addons/counterstrikesharp/shared/BotHiderApi/BotHiderApi.dll",
+      "sha256": "3c039e15c258471d25fcf617b46b0304e45d8faadcaf8d4dc6f0d3202b16a332"
+    },
+    {
+      "path": "addons/counterstrikesharp/shared/BotHiderApi/BotHiderApi.pdb",
+      "sha256": "b1b4c789fa234bb61399097fa61e0c1454a2b2f725de7836fa09d16291d426d9"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.bgt.dll",
+      "sha256": "0fad1a4b0830d2fcd05b36a72ce66e731724b142a48113b5946d12ad77cefa14"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.blade.dll",
+      "sha256": "85f70251dccae5afe8e4464871f920bb339f351091530f28a7613ef6a32e1b57"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.bms.dll",
+      "sha256": "749ca23e5ee6bb5ce61c0a4e2b7e10d236fe54be4fd9dc25c7211ebbe5a4a0a2"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.contagion.dll",
+      "sha256": "230eddec964bd5274285f119249554914f1821444fe00833020a1195b219a1a3"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.csgo.dll",
+      "sha256": "f680fc57831c2b45de47b78fb7e1ffb0300f8501fc9fe70a1d7d8784ccf71e0c"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.css.dll",
+      "sha256": "2b00b0c4593c12b9f4b2dbc8b6227da0d8e307e24720bfb40f75680eecffd099"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.darkm.dll",
+      "sha256": "305f452a21553c0cb2f0eec622ca6abd74baf56a6f519964a7bf134b5251b2de"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.dods.dll",
+      "sha256": "50a3cc6d40a6df7cd07fd5718dc6e6e21fdd2c79cec186f88cbd2dbf9c128632"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.doi.dll",
+      "sha256": "d4550dc50abe75bcb7cbb6315b696c4de24c2b745b795fbcd8ad13faee79ad73"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.ep1.dll",
+      "sha256": "f3ab104a0818bc60b0700149ff274a9020c3c8229a00e45a48f24591d237a72c"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.ep2.dll",
+      "sha256": "55cc754fbd8cb685591410b75c22a1348a87f2b99ce72495387b73e85e5facec"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.eye.dll",
+      "sha256": "09aacde81ca40115e91f7cee9ac4ff6203f17fb66adcfe27b7f75b86f4e1a98d"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.hl2dm.dll",
+      "sha256": "76cf18780bf2b56c303744135a8a32ba1af87c172b1b07263f414061ff0c5719"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.insurgency.dll",
+      "sha256": "1b7230c6b1942753275de91e221bab8231ff931c7063ea4d1dd79fd2338f842e"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.l4d.dll",
+      "sha256": "3fe2456dd2b4dbd3974b8f6005ddccae6de9fe2cc4b88771a6ef8aebc61409e3"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.l4d2.dll",
+      "sha256": "e19f682a23e8ba26df05f397ef29715324f4f5772127c2918b5a07b08ec81d1f"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.nd.dll",
+      "sha256": "386c303bbb868fb4c54e7935962ac84f888c5d8f85fcae974b88bd6d5f4dc555"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.pvkii.dll",
+      "sha256": "5ddaf45feeadd2c21d3835b3b074376369dab0bdbcb74c091a9b9187611fe925"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.sdk2013.dll",
+      "sha256": "63987852dc4f25435172ca1d19829363a3a7d4c66d2e68913a551d0d781ec758"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.swarm.dll",
+      "sha256": "4df9ce689a72b8fa54a68accc42a28ef7a8063ad2c66fe4d2e910a8658bdb0eb"
+    },
+    {
+      "path": "addons/metamod/bin/metamod.2.tf2.dll",
+      "sha256": "31fc833f74b9c13550cdb87c192e27d4cd0b1eb6c31a92e1c82b449f57a2afd9"
+    },
+    {
+      "path": "addons/metamod/bin/server.dll",
+      "sha256": "9453a8ae50913101d3dc410b94384de5ac9eb13396ca08211493e709db0224c8"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.blade.dll",
+      "sha256": "204de67624c61ee27e4b7bbab5345a36ec5a80e173221e2123fa6d821bb03811"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.cs2.dll",
+      "sha256": "73e5edda9b63894e5a288afd59c39e7de4dd4a4a3565ed2cf7b525c576ebdcdc"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.css.dll",
+      "sha256": "a0e7e479bef241f56b8fe7bd29ebad3ec0ec90a916e499e0418d7537445e2e69"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.deadlock.dll",
+      "sha256": "ae3b9408d0ee432055dca4665bb0c560818c24c934bb7710a24b2954246607fa"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.dods.dll",
+      "sha256": "e65bcc252d24e0be092438138230f233867ededd647aa8a52c959b56ef9ab5ff"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.doi.dll",
+      "sha256": "49802aa69a543cfc8a6774ee0aecf98edbf579e461fd746a816e0ed6e165d4de"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.dota.dll",
+      "sha256": "117317499b7adff5b403e70c39ec8967ee7f329ad87651f3bc3500ddd4760baf"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.hl2dm.dll",
+      "sha256": "e5b08ee0bfb4652170bd4a8204cdd07698d4cf1e645394a894203ecdea4e107a"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.insurgency.dll",
+      "sha256": "90f0979fe10bb08f4ef9dd73b3a9ceb2727a4ad3eab138e8091d8bd1a9e5f80c"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.mcv.dll",
+      "sha256": "32ce2b61d0b9053b27758d79b756d16aaf414c01533be9f65a0b9794f20fc308"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.pvkii.dll",
+      "sha256": "923cbbb136ee4a973ef67d6c8cc0f8e143401e863340d9900f60929444079d98"
+    },
+    {
+      "path": "addons/metamod/bin/win64/metamod.2.tf2.dll",
+      "sha256": "78efac7e6f9b81775cac9b4950420f714d0a4f78ae7bdcba067ab376abff26cb"
+    },
+    {
+      "path": "addons/metamod/bin/win64/server.dll",
+      "sha256": "bbfe971cb1f6e7cefaa5d588b0a0f7a21bc30ad8dc4c0b10f6b2e51d3081171e"
+    }
+  ]
+}

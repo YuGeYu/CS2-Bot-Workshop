@@ -1,0 +1,36 @@
+/* Font Awesome Free solid subset. License accompanies the bundled font. */
+@font-face { font-family: "Notebook Icons"; src: url("./fa-solid-900.woff2") format("woff2"); font-weight: 900; font-display: block; }
+.notebook .fas { font: 900 1em/1 "Notebook Icons"; display: inline-block; font-style: normal; }
+.notebook .fa-align-left::before { content: "\f036"; }
+.notebook .fa-arrow-down::before { content: "\f063"; }
+.notebook .fa-arrow-left::before { content: "\f060"; }
+.notebook .fa-arrow-up::before { content: "\f062"; }
+.notebook .fa-book-open::before { content: "\f518"; }
+.notebook .fa-chevron-down::before { content: "\f078"; }
+.notebook .fa-chevron-up::before { content: "\f077"; }
+.notebook .fa-clock-rotate-left::before { content: "\f1da"; }
+.notebook .fa-cloud-arrow-up::before { content: "\f0ee"; }
+.notebook .fa-copy::before { content: "\f0c5"; }
+.notebook .fa-feather-pointed::before { content: "\f56b"; }
+.notebook .fa-film::before { content: "\f008"; }
+.notebook .fa-floppy-disk::before { content: "\f0c7"; }
+.notebook .fa-folder::before { content: "\f07b"; }
+.notebook .fa-folder-open::before { content: "\f07c"; }
+.notebook .fa-grip::before { content: "\f58d"; }
+.notebook .fa-image::before { content: "\f03e"; }
+.notebook .fa-inbox::before { content: "\f01c"; }
+.notebook .fa-layer-group::before { content: "\f5fd"; }
+.notebook .fa-list::before { content: "\f03a"; }
+.notebook .fa-lock::before { content: "\f023"; }
+.notebook .fa-magnifying-glass::before { content: "\f002"; }
+.notebook .fa-music::before { content: "\f001"; }
+.notebook .fa-note-sticky::before { content: "\f249"; }
+.notebook .fa-paragraph::before { content: "\f1dd"; }
+.notebook .fa-pen::before { content: "\f304"; }
+.notebook .fa-pen-nib::before { content: "\f5ad"; }
+.notebook .fa-photo-film::before { content: "\f87c"; }
+.notebook .fa-plus::before { content: "\2b"; }
+.notebook .fa-rotate::before { content: "\f2f1"; }
+.notebook .fa-thumbtack::before { content: "\f08d"; }
+.notebook .fa-trash::before { content: "\f1f8"; }
+.notebook .fa-xmark::before { content: "\f00d"; }
