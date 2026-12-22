@@ -5,11 +5,11 @@ const crypto = require('node:crypto');
 const { installOfficialPayload, extractArchive } = require('./cs2-installer.cjs');
 const manifest = require('./demo-payload-manifest.json');
 const digest = data => crypto.createHash('sha256').update(data).digest('hex');
-async function installDemo({ root, archive, runtimeArchive, keepBackup }) {
+async function installDemo({ root, archive, runtimeArchive, keepBackup, confirmPlan }) {
   if (digest(await fs.readFile(archive)) !== manifest.archiveSha256) throw new Error('Demo 重玩资源包校验失败。');
-  if (!runtimeArchive && !await require('./runtime-overlay.cjs').hasCompatibleRuntime(root)) throw new Error('共享运行库不完整，请选择共享运行库 ZIP 后重新安装。');
+  if (!runtimeArchive && !await require('./runtime-overlay.cjs').hasCompatibleRuntime(root)) runtimeArchive=require('./runtime-overlay.cjs').bundledArchive();
   const obsoleteFiles = require('./demo-legacy-payload-manifest.json').files.filter(old => !manifest.files.some(item => item.path.toLowerCase() === old.path.toLowerCase())).map(item=>item.path);
-  return installOfficialPayload({ root, archive, keepBackup, entries: ['addons', 'gameinfo.gi'], preserveBot: true, installingDemo: true, obsoleteFiles,
+  return installOfficialPayload({ root, archive, keepBackup, confirmPlan, entries: ['addons', 'gameinfo.gi'], preserveBot: true, installingDemo: true, obsoleteFiles,
     extract: async (_archive, stage) => {
       const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'alley-demo-resources-'));
       try {

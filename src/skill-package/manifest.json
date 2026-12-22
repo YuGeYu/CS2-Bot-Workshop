@@ -1,0 +1,13 @@
+{
+  "name": "cs2-workshop-tools",
+  "version": "1.0.0",
+  "sha256": "51d38f41219c82e0e6b6a6fb48d90036dba7e5b3da071f83b86411ee73ee91f5",
+  "files": {
+    "SKILL.md": "fbead0ef1bdcc7ba7b08c8d603f0b0f78fd5952907c5dd66f0310319a605bd05",
+    "agents/openai.yaml": "4b1cadf8f8a9f70d12a5ad6ff790cc20249c6320767abd36e0a7c27b3d0702be",
+    "assets/example/index.html": "4791e812dba7520d32001777819454c63072d1271d9da889e3b51d277877ea3b",
+    "assets/example/tool.json": "e7fe56ced95b217f4c10040267c9e87ecb6afcf98b0c8c607ba1d3e21c91ad20",
+    "scripts/schema.mjs": "05d3c9a105bb70644d6cec685a8dc5d593292d2a63940874a2b08f2ae87f7949",
+    "scripts/workshop.mjs": "48fe509806ac0f1ae0aa9ebf44f91ea41fef553253046207ce19c2bb957f51f9"
+  }
+}

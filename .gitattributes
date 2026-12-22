@@ -12,3 +12,6 @@
 *.webp -text
 *.woff2 -text
 *.zip -text
+
+# Match the exact bytes distributed in the verified Skill ZIP.
+skills/cs2-workshop-tools/** -text

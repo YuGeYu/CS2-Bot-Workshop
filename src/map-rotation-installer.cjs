@@ -72,8 +72,12 @@ async function inspectMapRotation({ root, io = fs } = {}) {
   const fingerprint = hash(JSON.stringify({ root, files, retainedConfig }));
   return { root, files, changed, retainedConfig, fingerprint };
 }
-async function installMapRotation({ root, keepBackup = true, enabled = false, maps = defaultMaps, io = fs } = {}) {
+function validateStrategy(strategy) {
+  if (strategy !== undefined && !['rotation', 'banpick'].includes(strategy)) throw new Error('选图模式无效。');
+}
+async function installMapRotation({ root, withRuntime=false, keepBackup = true, enabled = false, maps = defaultMaps, strategy, confirmPlan, io = fs } = {}) {
   if (!path.isAbsolute(root) || path.basename(root).toLowerCase() !== 'csgo' || path.basename(path.dirname(root)).toLowerCase() !== 'game') throw new Error('请选择 CS2 的 game\\csgo 目录。');
+  validateStrategy(strategy);
   if (typeof enabled !== 'boolean') throw new Error('默认启用状态无效。');
   maps = normalizeMapIds(maps);
   await verifyPayload();
@@ -88,16 +92,37 @@ async function installMapRotation({ root, keepBackup = true, enabled = false, ma
     const existingConfig = await checked(root, configItem.path, io);
     let config = JSON.parse(await io.readFile(path.join(stage, path.basename(configItem.path)), 'utf8'));
     if (existingConfig) {
-      if (!existingConfig.isFile()) throw new Error('地图轮换配置路径不是普通文件。');
+      if (!existingConfig.isFile()) throw new Error('选图工坊配置路径不是普通文件。');
       try {
         const previousConfig = JSON.parse(await io.readFile(configPath, 'utf8'));
         if (!previousConfig || typeof previousConfig !== 'object' || Array.isArray(previousConfig)) throw new Error();
         config = previousConfig;
-      } catch { throw new Error('地图轮换配置不是有效 JSON，请先修复配置文件。'); }
+      } catch { throw new Error('选图工坊配置不是有效 JSON，请先修复配置文件。'); }
     }
     config.enabled = enabled;
+    if (strategy !== undefined) config.strategy = strategy;
     config.maps = maps;
     await io.writeFile(path.join(stage, path.basename(configItem.path)), JSON.stringify(config, null, 2) + '\n');
+    if(withRuntime){
+      const {installOfficialPayload,extractArchive}=require('./cs2-installer.cjs');
+      // One preview, backup and rollback for the host, entry and map files.
+      return await installOfficialPayload({root,io,keepBackup,confirmPlan,preserveBot:true,entries:['addons','gameinfo.gi'],
+        extract:async(_,destination)=>{
+          await require('./runtime-overlay.cjs').stageShared(destination,stage,extractArchive);
+          for(const item of manifest.files){
+            const target=path.join(destination,item.path);
+            await io.mkdir(path.dirname(target),{recursive:true});
+            await io.copyFile(path.join(stage,path.basename(item.path)),target);
+          }
+          await io.writeFile(path.join(destination,'gameinfo.gi'),'');
+        }});
+    }
+    if (confirmPlan) {
+      const sources = manifest.files.map(({path:name}) => ({name,source:path.join(stage,path.basename(name))}));
+      const review = await require('./cs2-environment.cjs').planInstall({root,sources,io});
+      if (!await confirmPlan(review.plan) || review.plan.conflicts.length) return {cancelled:true};
+      await review.verify();
+    }
     await record();
     for (const item of manifest.files) {
       const info = await checked(root, item.path, io);
@@ -154,11 +179,15 @@ async function uninstallMapRotation({ root, fingerprint, keepBackup = true, io =
     }
     await io.writeFile(path.join(backup, 'rain-alley-map-rotation-uninstall.json'), JSON.stringify({ phase: 'committed', root, moved }, null, 2));
   } catch (cause) {
+    const failures = [];
     for (const relative of [...moved].reverse()) {
       const target = path.join(root, relative);
-      await io.mkdir(path.dirname(target), { recursive: true });
-      await io.rename(path.join(backup, relative), target).catch(() => {});
+      try {
+        await io.mkdir(path.dirname(target), { recursive: true });
+        await io.rename(path.join(backup, relative), target);
+      } catch { failures.push(relative); }
     }
+    if (failures.length) throw new Error('卸载失败，部分文件无法还原。请保留恢复目录：' + backup + '。' + cause.message);
     throw cause;
   }
   if (!keepBackup) {
@@ -167,18 +196,20 @@ async function uninstallMapRotation({ root, fingerprint, keepBackup = true, io =
   }
   return { removed: moved.length, backup: keepBackup ? backup : null, cleanupPending: [], directory: root, retainedConfig: plan.retainedConfig };
 }
-async function setMapRotationEnabled({ root, enabled, maps, io = fs } = {}) {
+async function setMapRotationEnabled({ root, enabled, maps, strategy, io = fs } = {}) {
+  validateStrategy(strategy);
   if (typeof enabled !== 'boolean') throw new Error('启用状态无效。');
   if (maps !== undefined) maps = normalizeMapIds(maps);
   const relative = 'addons/counterstrikesharp/configs/plugins/MapRotation/MapRotation.json';
   const info = await checked(root, relative, io);
-  if (!info?.isFile()) throw new Error('请先安装地图轮换插件。');
+  if (!info?.isFile()) throw new Error('请先安装选图工坊插件。');
   let config;
   try {
     config = JSON.parse(await io.readFile(path.join(root, relative), 'utf8'));
     if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error();
   } catch { throw new Error('配置文件不是有效 JSON，请先手动修复或恢复配置。'); }
   config.enabled = enabled;
+  if (strategy !== undefined) config.strategy = strategy;
   if (maps !== undefined) config.maps = maps;
   const target = path.join(root, relative);
   const temporary = target + '.' + crypto.randomUUID() + '.tmp';

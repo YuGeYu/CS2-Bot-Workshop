@@ -1,3 +1,5 @@
+import { settingsLayout } from './plugin-layout.js';
+import { mountBackupCard } from './cs2-preferences.js';
 const $=s=>document.querySelector(s);
 function node(tag,text,cls=''){const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
 export async function mount(pane,ctx,btn,call){
@@ -20,6 +22,12 @@ export async function mount(pane,ctx,btn,call){
     <section class="settings-card"><h2>存储管理</h2><div id="wbPaths"></div>
     <h3>存储空间清理</h3><p>按需勾选，确认后清理。清除站点数据可能使网页退出登录，不会删除下载文件和本地作品。</p>
     <div id="wbClean"></div></section>`;
+   const prefs=node('section','','settings-card plugin-settings');
+   const host=node('div','','settings-backup');
+   prefs.append(node('h2','插件与备份'),host);
+   extras.append(prefs);
+   mountBackupCard(host,host);
+   host.querySelector('details').open=true;
    page.querySelector('.settings-heading').after(extras);
    extras.addEventListener('input',e=>e.stopPropagation());
    extras.addEventListener('change',e=>e.stopPropagation());
@@ -73,7 +81,7 @@ export async function mount(pane,ctx,btn,call){
    $('#appUpdateAboutTitle').textContent='关于 CS2人机工坊';
    about.append(btn('查看稳定版与先行版',()=>call('open','updates')));
    const cards=[...page.querySelectorAll('.settings-card')];
-   const order=['账号与公开资料','显示与窗口','网页打开方式','消息通知','存储管理','下载与文件','登录设置','浏览地址与站点权限','账号网页权限','隐私与本机数据','关注与交流','开源与致谢','关于 CS2人机工坊'];
+   const order=['账号与公开资料','显示与窗口','插件与备份','网页打开方式','消息通知','存储管理','下载与文件','登录设置','浏览地址与站点权限','账号网页权限','隐私与本机数据','关注与交流','开源与致谢','关于 CS2人机工坊'];
    const title=c=>c.querySelector('h2')?.textContent.trim()||'其他设置';
    const rank=c=>order.includes(title(c))?order.indexOf(title(c)):order.length;
    const sorted=cards.filter(c=>!c.hidden).sort((a,b)=>rank(a)-rank(b));
@@ -84,6 +92,7 @@ export async function mount(pane,ctx,btn,call){
      for(const link of nav.querySelectorAll('button'))link.setAttribute('aria-current',String(b===link));
      page.scrollTop=0;
    }));
+   settingsLayout(page,nav,sorted,title);
    nav.querySelector('button')?.click();return;
  }
  const root=node('section','','wbStandalone');$('#sceneStage').append(root);

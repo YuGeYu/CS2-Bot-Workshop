@@ -72,7 +72,8 @@ if (!app.commandLine.hasSwitch('user-data-dir')) {
 }
 // Electron's lock is scoped to the current user-data directory. Production
 // shortcuts share the default profile; isolated development previews stay separate.
-if (!app.requestSingleInstanceLock()) app.exit(0);
+const agentJob = process.argv.find(arg => arg.startsWith('--workshop-job='))?.slice('--workshop-job='.length);
+if (!app.requestSingleInstanceLock({agentJob:agentJob || ''})) app.exit(0);
 // Use Chromium's default hardware compositing for the interface. Chromium
 // handles driver blocklists and software fallback when the GPU is unavailable.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -644,6 +645,7 @@ async function loadAppState() {
       cs2Archive: typeof saved.cs2Archive === 'string' && path.isAbsolute(saved.cs2Archive) ? saved.cs2Archive.slice(0, 1000) : '',
       celebrationAt: Number.isFinite(saved.celebrationAt) ? saved.celebrationAt : 0,
       cs2Directory: typeof saved.cs2Directory === 'string' && path.isAbsolute(saved.cs2Directory) ? saved.cs2Directory.slice(0, 1000) : '',
+      mapRotationStrategy: saved.mapRotationStrategy === 'banpick' ? 'banpick' : 'rotation',
       mapRotationDefaultEnabled: saved.mapRotationDefaultEnabled === true,
       mapRotationMaps: cleanMapRotationIds(saved.mapRotationMaps),
       wukongDirectory: typeof saved.wukongDirectory === 'string' && path.isAbsolute(saved.wukongDirectory) ? saved.wukongDirectory.slice(0, 1000) : '',
@@ -691,6 +693,7 @@ async function writeAppState(input) {
     cs2Archive: input.cs2Archive === '' ? '' : typeof input.cs2Archive === 'string' && path.isAbsolute(input.cs2Archive) ? input.cs2Archive.slice(0, 1000) : previous.cs2Archive,
     celebrationAt: Number.isFinite(input.celebrationAt) ? Math.max(previous.celebrationAt || 0, input.celebrationAt) : previous.celebrationAt,
     cs2Directory: typeof input.cs2Directory === 'string' && path.isAbsolute(input.cs2Directory) ? input.cs2Directory.slice(0, 1000) : previous.cs2Directory,
+    mapRotationStrategy: ['banpick', 'rotation'].includes(input.mapRotationStrategy) ? input.mapRotationStrategy : previous.mapRotationStrategy,
     mapRotationDefaultEnabled: typeof input.mapRotationDefaultEnabled === 'boolean' ? input.mapRotationDefaultEnabled : previous.mapRotationDefaultEnabled,
     mapRotationMaps: Array.isArray(input.mapRotationMaps) ? cleanMapRotationIds(input.mapRotationMaps) : previous.mapRotationMaps,
     wukongDirectory: typeof input.wukongDirectory === 'string' && path.isAbsolute(input.wukongDirectory) ? input.wukongDirectory.slice(0, 1000) : previous.wukongDirectory,
@@ -1233,7 +1236,7 @@ function createTray() {
   const iconPath = shellIconPath();
   const image = nativeImage.createFromPath(iconPath);
   trayRef = new Tray(image.isEmpty() ? iconPath : image);
-  trayRef.setToolTip('CS2人机工坊 · 人机增强、库存换肤、地图轮换');
+  trayRef.setToolTip('CS2人机工坊 · 人机增强、库存换肤、选图工坊');
   const menu = Menu.buildFromTemplate([
     { label: '打开工坊主页', click: showHome },
     { type: 'separator' },
@@ -1338,7 +1341,7 @@ function repairAppShortcuts(icon) {
     try {
       if (fsSync.existsSync(file) && path.resolve(shell.readShortcutLink(file).target).toLowerCase() !== process.execPath.toLowerCase()) continue;
       fsSync.mkdirSync(path.dirname(file), { recursive: true });
-      shell.writeShortcutLink(file, 'replace', { target: process.execPath, cwd: path.dirname(process.execPath), icon, iconIndex: 0, appUserModelId: APP_MODEL_ID, description: 'CS2人机工坊 · 人机增强、库存换肤、地图轮换' });
+      shell.writeShortcutLink(file, 'replace', { target: process.execPath, cwd: path.dirname(process.execPath), icon, iconIndex: 0, appUserModelId: APP_MODEL_ID, description: 'CS2人机工坊 · 人机增强、库存换肤、选图工坊' });
     } catch (cause) { console.warn('[shortcut-repair]', cause.message); }
   }
   if (migratedIdentity && process.platform === 'win32') {
@@ -1389,7 +1392,7 @@ function createWindow() {
     maximizable: true,
     fullscreenable: true,
     autoHideMenuBar: true,
-    title: 'CS2人机工坊 · 人机增强、库存换肤、地图轮换',
+    title: 'CS2人机工坊 · 人机增强、库存换肤、选图工坊',
     icon: shellIcon,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -1400,6 +1403,15 @@ function createWindow() {
       allowRunningInsecureContent: false,
     },
   });
+  // The normal close button hides to tray. The installer requests a real
+  // quit only after confirmation (see InstallerGuard.cs), even when hidden.
+  if (process.platform === 'win32' && app.isPackaged) {
+    windowRef.hookWindowMessage(0x8357, () => {
+      setImmediate(() => {
+        if (!quitting && !toolOperations.size && !updatePrompt) app.quit();
+      });
+    });
+  }
   // Give both native window icons and Explorer relaunch metadata a stable
   // filesystem path, including when assets are packaged in ASAR.
   // Decode the PNG explicitly; Windows shell ICO extraction is separate from HWND icons.
@@ -1459,6 +1471,17 @@ ipcMain.handle('window:close', (event) => { ensureTrusted(event); closeWindowToT
 ipcMain.on('window:close-to-tray', (event) => { ensureTrusted(event); closeWindowToTray(); });
 ipcMain.handle('window:quit', (event) => { ensureTrusted(event); quitting = true; closeWebsite(); app.quit(); return true; });
 ipcMain.handle('window:toggle-always-on-top', (event, value) => { ensureTrusted(event); windowRef?.setAlwaysOnTop(Boolean(value), 'floating'); return windowRef?.isAlwaysOnTop() ?? false; });
+require('./skill-center.cjs').registerSkillCenter({
+  ipcMain,dialog,BrowserWindow,app,ensureTrusted,
+  account:()=>hasAccount()?authSession.username:'',
+  downloads:()=>appState?.downloadDirectory
+});
+const recordWorkshopUse = require('./usage-counter.cjs').createUsageCounter();
+ipcMain.handle('app:record-use', async event => {
+  ensureTrusted(event);
+  if (event.sender !== windowRef.webContents) return null;
+  return recordWorkshopUse(app.getPath('userData')).catch(() => null);
+});
 ipcMain.handle('app:version', (event) => { ensureTrusted(event); return workshopVersion(); });
 ipcMain.handle('app-update:state', event => { ensureTrusted(event); return hasAccount() ? getAppUpdater().snapshot() : signedOutUpdate(); });
 ipcMain.handle('app-update:check', event => { ensureTrusted(event); return hasAccount() ? getAppUpdater().check(true) : signedOutUpdate(); });
@@ -1928,7 +1951,7 @@ handleToolOperation('cs2:install', async (event, input = {}) => {
   let root = typeof input.directory === 'string' ? normalizeCs2Directory(input.directory) : '';
   let archive = typeof input.archive === 'string' && input.archive.trim() ? path.resolve(input.archive) : '';
   if (!root || !path.isAbsolute(root)) throw new Error('请先选择 CS2 游戏目录。');
-  if (input.cleanOtherPlugins !== true || typeof input.keepBackup !== 'boolean') return { cancelled: true };
+  if (input.preview !== true) return { cancelled: true };
   appState = await saveAppState({ cs2Directory: root });
   if (!archive) {
     archive = path.join(app.getPath('userData'), `cs2-bot-improver-v${cs2Payload().version}.zip`);
@@ -1951,12 +1974,53 @@ handleToolOperation('cs2:install', async (event, input = {}) => {
     if (choice.response !== 0) return { cancelled: true };
   }
   await saveAppState({ cs2Archive: archive });
-  return runCs2Install(root, archive, input.keepBackup);
+  return runCs2Install(root, archive, input.keepBackup !== false, installationReview(event, root, '人机增强'));
 });
 
 let cs2InstallRunning = false;
+function installationReview(event, root, label) {
+  const sender = event.sender;
+  return async plan => {
+    if (sender.isDestroyed()) return false;
+    const id = crypto.randomUUID();
+    const approved = await new Promise(resolve => {
+      const finish = value => {
+        clearTimeout(timer);
+        ipcMain.off('cs2:review-result', respond);
+        sender.off('destroyed', cancel);
+        sender.off('did-start-navigation', cancel);
+        resolve(value);
+      };
+      const respond = (reply, token, accepted) => {
+        if (reply.sender === sender && reply.senderFrame === sender.mainFrame && token === id) finish(accepted === true);
+      };
+      const cancel = () => finish(false);
+      const timer = setTimeout(cancel, 600000);
+      ipcMain.on('cs2:review-result', respond);
+      sender.once('destroyed', cancel);
+      sender.once('did-start-navigation', cancel);
+      sender.send('cs2:review', {id,root,label,plan});
+    });
+    if (!approved || plan.conflicts.length) return false;
+    requireGameClosed();
+    return true;
+  };
+}
+ipcMain.handle('cs2:environment', async (event, directory) => {
+  ensureTrusted(event);
+  return require('./cs2-environment.cjs').environment(normalizeCs2Directory(directory));
+});
+handleToolOperation('cs2:set-loader', async (event, {directory,enabled,digest}) => {
+  ensureTrusted(event);
+  const root = normalizeCs2Directory(directory);
+  const state = await require('./cs2-environment.cjs').environment(root);
+  if (typeof enabled !== 'boolean' || state.digest !== digest) throw new Error('环境已变化，请重新检查。');
+  if (enabled && !state.compatible) throw new Error('框架未通过工坊校验，未启用入口。');
+  requireGameClosed();
+  return require('./cs2-loader.cjs').setLoader(root,enabled,digest);
+});
 async function runtimeArchive() {
-  return getResourceStore().acquire('cs2-runtime');
+  return require('./runtime-overlay.cjs').bundledArchive();
 }
 function requireGameClosed() {
   const processes = spawnSync('tasklist.exe', ['/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true });
@@ -1965,7 +2029,7 @@ function requireGameClosed() {
 }
 handleToolOperation('inventory:install', async (event, input = {}) => {
   ensureTrusted(event);
-  if (input.cleanOtherPlugins !== true || typeof input.keepBackup !== 'boolean') return { cancelled: true };
+  if (input.preview !== true) return { cancelled: true };
   const root = normalizeCs2Directory(input.directory);
   if (!root || path.basename(root).toLowerCase() !== 'csgo' || path.basename(path.dirname(root)).toLowerCase() !== 'game' || !fsSync.existsSync(path.join(root, 'gameinfo.gi'))) throw new Error('请选择有效的 CS2 game\\csgo 目录。');
   if (cs2InstallRunning) throw new Error('插件安装或卸载正在进行，请稍候。');
@@ -1976,7 +2040,8 @@ handleToolOperation('inventory:install', async (event, input = {}) => {
     const runtime = reuseRuntime ? null : await runtimeArchive();
     if (!reuseRuntime && !runtime) return { cancelled: true };
     requireGameClosed();
-    const result = await require('./inventory-installer.cjs').installInventory({ root, archive: path.join(__dirname, '..', 'assets/plugins', inventoryReleases().archiveName), runtimeArchive: runtime, keepBackup: input.keepBackup });
+    const result = await require('./inventory-installer.cjs').installInventory({ root, archive: path.join(__dirname, '..', 'assets/plugins', inventoryReleases().archiveName), runtimeArchive: runtime, keepBackup: input.keepBackup !== false, confirmPlan: installationReview(event, root, '饰品工坊') });
+    if (result.cancelled) return result;
     await saveAppState({ cs2Directory: root });
     return result;
   } finally { cs2InstallRunning = false; }
@@ -1992,7 +2057,7 @@ ipcMain.handle('demo:open-source', async event => {
 });
 handleToolOperation('demo:install', async (event, input = {}) => {
   ensureTrusted(event);
-  if (input.cleanOtherPlugins !== true || typeof input.keepBackup !== 'boolean') return { cancelled: true };
+  if (input.preview !== true) return { cancelled: true };
   const root = normalizeCs2Directory(input.directory);
   if (!root || path.basename(root).toLowerCase() !== 'csgo' || path.basename(path.dirname(root)).toLowerCase() !== 'game' || !fsSync.existsSync(path.join(root, 'gameinfo.gi'))) throw new Error('请选择有效的 CS2 game\\csgo 目录。');
   if (cs2InstallRunning) throw new Error('插件安装或卸载正在进行，请稍候。');
@@ -2002,7 +2067,8 @@ handleToolOperation('demo:install', async (event, input = {}) => {
     const reuseRuntime = await require('./runtime-overlay.cjs').hasCompatibleRuntime(root);
     const runtime = reuseRuntime ? null : await runtimeArchive(); requireGameClosed();
     if (!reuseRuntime && !runtime) return { cancelled: true };
-    const result = await require('./demo-installer.cjs').installDemo({ root, archive: path.join(__dirname, '..', 'assets/plugins', demoRelease().archiveName), runtimeArchive: runtime, keepBackup: input.keepBackup });
+    const result = await require('./demo-installer.cjs').installDemo({ root, archive: path.join(__dirname, '..', 'assets/plugins', demoRelease().archiveName), runtimeArchive: runtime, keepBackup: input.keepBackup !== false, confirmPlan: installationReview(event, root, 'Demo 重玩') });
+    if (result.cancelled) return result;
     await saveAppState({ cs2Directory: root }); return result;
   } finally { cs2InstallRunning = false; }
 });
@@ -2016,7 +2082,7 @@ handleToolOperation('demo:uninstall', async (event, input = {}) => {
   const root = normalizeCs2Directory(input.directory); if (!root) throw new Error('请选择游戏目录。');
   if (cs2InstallRunning) throw new Error('插件安装或卸载正在进行，请稍候。');
   cs2InstallRunning = true;
-  try { requireGameClosed(); return await require('./cs2-uninstaller.cjs').uninstallPayload({ root, plugin: 'demo', keepConfig: input.keepConfig !== false, fingerprint: input.fingerprint }); }
+  try { requireGameClosed(); return await require('./cs2-uninstaller.cjs').uninstallPayload({ root, keepBackup: input.keepBackup !== false, plugin: 'demo', keepConfig: input.keepConfig !== false, fingerprint: input.fingerprint }); }
   finally { cs2InstallRunning = false; }
 });
 const demoGui = require('./demo-gui.cjs');
@@ -2081,7 +2147,7 @@ handleToolOperation('inventory:uninstall', async (event, input = {}) => {
   if (!root) throw new Error('请先选择 CS2 游戏目录。');
   if (cs2InstallRunning) throw new Error('插件安装或卸载正在进行，请稍候。');
   cs2InstallRunning = true;
-  try { requireGameClosed(); return await require('./cs2-uninstaller.cjs').uninstallPayload({ root, plugin: 'inventory', keepConfig: input.keepConfig !== false, fingerprint: input.fingerprint }); }
+  try { requireGameClosed(); return await require('./cs2-uninstaller.cjs').uninstallPayload({ root, keepBackup: input.keepBackup !== false, plugin: 'inventory', keepConfig: input.keepConfig !== false, fingerprint: input.fingerprint }); }
   finally { cs2InstallRunning = false; }
 });
 ipcMain.handle('inventory:open-folder', async (event, directory) => {
@@ -2101,7 +2167,9 @@ handleToolOperation('inventory:launch', async (event, directory) => {
   cs2InstallRunning = true;
   try {
     requireGameClosed();
-    await require('./cs2-loader.cjs').prepareInventoryLaunch(root);
+    const env = await require('./cs2-environment.cjs').environment(root);
+    if (!env.enabled) throw new Error('Metamod 入口已关闭。请先在「插件环境」中确认启用，再启动饰品工坊。');
+    if (!env.compatible || !env.files.find(item => item.name === '饰品工坊')?.digest) throw new Error('请先检查饰品工坊及共享框架。');
     return await toolLauncher.launchGame(() => launchSteamApp(730, ['-insecure', '+map', 'de_dust2', '+exec', 'rain-alley-inventory.cfg']), '');
   } finally { cs2InstallRunning = false; }
 });
@@ -2129,18 +2197,21 @@ ipcMain.handle('cs2:status', async (event, directory) => {
   if (inventoryHash) inventoryVersion = [inventoryReleases().current, ...inventoryReleases().historical].find(manifest => manifest.files.some(item => item.path === inventoryDll && item.sha256 === inventoryHash))?.version || null;
   try { demoVersion = JSON.parse(await fs.readFile(path.join(root,'addons/demotracer-install.v1.json'),'utf8')).bundle_version; } catch {}
   const loaderEnabled = await fs.readFile(path.join(root, 'gameinfo.gi'), 'utf8').then(require('./cs2-loader.cjs').hasMetamodEntry).catch(() => false);
+  let mapRotationStrategy = 'rotation';
   let mapRotationEnabled = null;
   let mapRotationMaps = null;
   try {
     const config = JSON.parse(await fs.readFile(path.join(root, 'addons/counterstrikesharp/configs/plugins/MapRotation/MapRotation.json'), 'utf8'));
+    if (config.strategy === 'banpick') mapRotationStrategy = 'banpick';
     mapRotationEnabled = config.enabled === true;
     mapRotationMaps = cleanMapRotationIds(config.maps);
   } catch {}
+  const health = await require('./cs2-health.cjs').scan(root);
   const bots = Boolean(botsHash);
   const inventory = Boolean(inventoryHash);
   const mapRotation = Boolean(mapRotationHash);
   return {
-    loaderEnabled,
+    loaderEnabled, health,
     inventoryVersion,
     inventoryNeedsUpdate: inventory && inventoryHash !== currentHash(inventoryReleases().current, inventoryDll),
     botsNeedsUpdate: bots && botsHash !== currentHash(cs2Payload(), botsDll),
@@ -2150,6 +2221,7 @@ ipcMain.handle('cs2:status', async (event, directory) => {
     bots,
     inventory,
     mapRotation,
+    mapRotationStrategy,
     mapRotationEnabled,
     mapRotationMaps,
   };
@@ -2162,13 +2234,13 @@ handleToolOperation('map-rotation:install', async (event, input = {}) => {
   cs2InstallRunning = true;
   try {
     requireGameClosed();
-    if (!await require('./runtime-overlay.cjs').hasCompatibleRuntime(root)) {
-      throw new Error('检测到 CS2 共享运行库缺失或不完整。请先安装 CounterStrikeSharp / Metamod 共享运行库，再安装地图轮换。');
-    }
+    const withRuntime = !await require('./runtime-overlay.cjs').hasCompatibleRuntime(root);
     const enabled = typeof input.enabled === 'boolean' ? input.enabled : appState?.mapRotationDefaultEnabled === true;
+    const strategy = input.strategy ?? appState?.mapRotationStrategy ?? 'rotation';
     const maps = cleanMapRotationIds(input.maps || appState?.mapRotationMaps);
-    const result = await require('./map-rotation-installer.cjs').installMapRotation({ root, keepBackup: input.keepBackup !== false, enabled, maps });
-    await saveAppState({ cs2Directory: root, mapRotationDefaultEnabled: enabled, mapRotationMaps: maps });
+    const result = await require('./map-rotation-installer.cjs').installMapRotation({ root, withRuntime, keepBackup: input.keepBackup !== false, enabled, maps, strategy, confirmPlan: installationReview(event, root, '选图工坊') });
+    if (result.cancelled) return result;
+    await saveAppState({ cs2Directory: root, mapRotationStrategy: strategy, mapRotationDefaultEnabled: enabled, mapRotationMaps: maps });
     return result;
   }
   finally { cs2InstallRunning = false; }
@@ -2198,8 +2270,8 @@ handleToolOperation('map-rotation:set-enabled', async (event, input = {}) => {
   ensureTrusted(event);
   const root = normalizeCs2Directory(input.directory);
   if (!root) throw new Error('请先选择 CS2 游戏目录。');
-  const result = await require('./map-rotation-installer.cjs').setMapRotationEnabled({ root, enabled: input.enabled, maps: input.maps });
-  await saveAppState({ mapRotationDefaultEnabled: result.enabled, mapRotationMaps: result.maps });
+  const result = await require('./map-rotation-installer.cjs').setMapRotationEnabled({ root, enabled: input.enabled, maps: input.maps, strategy: input.strategy });
+  await saveAppState({ mapRotationStrategy: input.strategy, mapRotationDefaultEnabled: result.enabled, mapRotationMaps: result.maps });
   return result;
 });
 ipcMain.handle('app:open-source-notices', async (event) => {
@@ -2223,18 +2295,19 @@ handleToolOperation('cs2:uninstall', async (event, input = {}) => {
     const processes = spawnSync('tasklist.exe', ['/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true });
     if (processes.status !== 0) throw new Error('暂时无法检查游戏是否运行，请稍后重试。');
     if (/"(?:cs2|Panel(?: v1\.[^"]*)?)\.exe"/i.test(processes.stdout)) throw new Error('请先关闭 CS2 和人机增强 Panel，再进行卸载。');
-    const result = await require('./cs2-uninstaller.cjs').uninstallPayload({ root, keepConfig: input.keepConfig !== false, removeShared: input.removeShared === true, fingerprint: input.fingerprint });
+    const result = await require('./cs2-uninstaller.cjs').uninstallPayload({ root, keepBackup: input.keepBackup !== false, keepConfig: input.keepConfig !== false, removeShared: input.removeShared === true, fingerprint: input.fingerprint });
     return result;
   } finally { cs2InstallRunning = false; }
 });
-async function runCs2Install(root, archive, keepBackup) {
+async function runCs2Install(root, archive, keepBackup, confirmPlan) {
   if (cs2InstallRunning) throw new Error('另一个安装正在进行，请稍候。');
   cs2InstallRunning = true;
   try {
     const processes = spawnSync('tasklist.exe', ['/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true });
     if (processes.status !== 0) throw new Error('暂时无法检查游戏是否运行，请稍后重试。');
     if (/"(?:cs2|Panel(?: v1\.[^"]*)?)\.exe"/i.test(processes.stdout)) throw new Error('请先关闭 CS2 和人机增强 Panel，再进行安装。');
-    const result = await require('./cs2-installer.cjs').installOfficialPayload({ root, archive, keepBackup });
+    const result = await require('./cs2-installer.cjs').installOfficialPayload({ root, archive, keepBackup, confirmPlan });
+    if (result.cancelled) return result;
     const panelTarget = path.join(root, cs2Payload().panelFile);
     let panelOpened = false;
     try { await toolLauncher.launch('panel', panelTarget, /^Panel(?: v1\..*)?\.exe$/i, '人机增强 Panel'); panelOpened = true; } catch { /* installation succeeded; manual launch remains available */ }
@@ -2606,13 +2679,19 @@ app.whenReady().then(async () => {
   offlineMode = (await loadAppState()).offlineMode;
   await ensureDownloadDirectory();
   createWindow();
+  if (agentJob) void acceptAgentJob(agentJob);
   if (process.env.RAIN_ALLEY_TEST_MODE !== '1') setInterval(() => void checkForAccountUpdate(), 6 * 60 * 60 * 1000).unref();
   app.on('activate', showHome);
 }).catch((cause) => { console.error(`[startup-failed] ${String(cause?.message || 'unknown').slice(0, 180)}`); app.quit(); });
 
 app.on('before-quit', () => { quitting = true;desk.closeAll(); closeWebsite(); });
 app.on('window-all-closed', () => { if (quitting) app.quit(); });
-app.on('second-instance', () => {
+const acceptAgentJob = require('./agent-bridge.cjs')({
+  ipcMain, dialog, parent:()=>windowRef, account:()=>hasAccount()?authSession.username:null,
+  publish:body=>requestApi('/api/tools',{method:'POST',body,token:authSession.token})
+});
+app.on('second-instance', (_event,_argv,_cwd,data) => {
+  if (data?.agentJob) void acceptAgentJob(data.agentJob);
   if (!app.isReady()) return; // The first startup will create and show its window.
   if (!windowRef || windowRef.isDestroyed()) { createWindow(); return; }
   if (windowRef.isMinimized()) windowRef.restore();

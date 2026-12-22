@@ -31,10 +31,10 @@ test('real 1.4.10 upgrade: legacy cleanup, current Valve mode backups, full payl
   assert.equal(await hash('.rain-alley-bot-originals/gameinfo.gi'),originalGameinfoHash,'A stale official-plugin baseline replaced the pre-install gameinfo.gi');
   assert.equal(await exists('Panel v1.4.7.exe'),false);assert.equal(await exists('addons/BotHider/map_whitelist.json'),false);
   assert.equal(await fs.readFile(path.join(result.backup,'Panel v1.4.7.exe'),'utf8'),'old-panel');
-  assert.equal(await fs.readFile(path.join(result.backup,'addons/ForeignPlugin/foreign.dll'),'utf8'),'player plugin');
+  assert.equal(await fs.readFile(path.join(root,'addons/ForeignPlugin/foreign.dll'),'utf8'),'player plugin');
   for(const item of manifest.files){
    if(['gameinfo.gi','backup/Online/gameinfo.gi','backup/WithBots/gameinfo.gi'].includes(item.path))continue;
-   assert.equal(await hash(item.path),item.sha256,item.path+' full upstream payload differs');
+   assert.equal(await hash(item.path),require('../src/runtime-overlay-manifest.json').files.find(f=>f.path===item.path)?.sha256||item.sha256,item.path+' staged payload differs');
   }
   const online=await fs.readFile(file('backup/Online/gameinfo.gi'),'utf8'),bots=await fs.readFile(file('backup/WithBots/gameinfo.gi'),'utf8');
   assert.ok(online.includes('player_custom_content'));assert.ok(!online.includes('addons/metamod'));assert.ok(!online.includes('botprofile.vpk'));

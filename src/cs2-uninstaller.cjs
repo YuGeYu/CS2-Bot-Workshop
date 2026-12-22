@@ -27,11 +27,20 @@ async function checked(root, relative, io = fs) {
 function cleanGameinfo(text, removeShared) {
   // Preserve the current Valve file and all unrelated search paths. Never copy
   // an old upstream gameinfo.gi over a file updated by Steam.
-  return text.replace(/^[ \t]*"?Game"?[ \t]+"?csgo[\/](overrides[\/]botprofile\.vpk|addons[\/]metamod)"?[ \t]*(?:\/\/[^\r\n]*)?(?:\r*\n|$)/gim, (line, entry) => entry.toLowerCase().startsWith('addons') && !removeShared ? line : '');
+  return text.replace(/^[ \t]*"?Game"?[ \t]+"?csgo[\\/](overrides[\\/]botprofile\.vpk|addons[\\/]metamod[\\/]?)"?[ \t]*(?:\/\/[^\r\n]*)?(?:\r*\n|$)/gim, (line, entry) => entry.toLowerCase().startsWith('addons') && !removeShared ? line : '');
 }
 function uninstallGameinfo(text, removeShared, keepLoader) {
   const cleaned = cleanGameinfo(text, removeShared);
   return keepLoader ? require('./cs2-loader.cjs').enableMetamod(cleaned) : cleaned;
+}
+// Apply the same policy during preview and restore, including old snapshots.
+function restoreConfig(data, removeShared, keepLoader) {
+  if (!removeShared && !keepLoader) return data;
+  const text = data.toString('utf8');
+  if (!Buffer.from(text).equals(data)) throw Error('无法无损编辑原始 gameinfo.gi，请检查文件编码。');
+  const updated = uninstallGameinfo(text,removeShared,keepLoader);
+  if (removeShared && require('./cs2-loader.cjs').hasMetamodEntry(updated)) throw Error('无法安全移除 Metamod 入口。');
+  return updated===text ? data : Buffer.from(updated);
 }
 function groupKnownFiles(files) {
   const groups = new Map();
@@ -48,19 +57,24 @@ function groupKnownFiles(files) {
 }
 async function inspectUninstall({ root, removeShared = false, keepConfig = true, io = fs, plugin = 'bots' }) {
   if (!path.isAbsolute(root) || path.basename(root).toLowerCase() !== 'csgo' || path.basename(path.dirname(root)).toLowerCase() !== 'game') throw new Error('请选择 CS2 的 game\\csgo 目录。');
-  const demoPresent = Boolean(await checked(root, 'addons/counterstrikesharp/plugins/DemoTracer/DemoTracer.dll', io));
-  const botsPresent = Boolean(await checked(root, 'addons/counterstrikesharp/plugins/BotAI/BotAI.dll', io));
-  const inventoryPresent = Boolean(await checked(root, 'addons/counterstrikesharp/plugins/InventorySimulator/InventorySimulator.dll', io));
-  const keepLoader = plugin === 'bots' && (demoPresent || inventoryPresent);
-  if (plugin !== 'bots' || keepLoader) removeShared = false;
+  const health = await require('./cs2-health.cjs').scan(root,io);
+  const demoPresent = health.demo.active, botsPresent = health.bots.active;
+  const inventoryPresent = health.inventory.active, mapPresent = health.mapRotation.active;
+  const dependents = [demoPresent && 'Demo 重玩', inventoryPresent && '饰品工坊', mapPresent && '选图工坊'].filter(Boolean);
+  let keepLoader = plugin === 'bots' && dependents.length > 0;
+  const external = plugin === 'bots' ? await require('./cs2-environment.cjs').externalEntries(root,io) : [];
+  if (external.length) dependents.push('其他插件目录或描述文件（' + external.length + '）');
+  if (plugin !== 'bots' || keepLoader || external.length) removeShared = false;
   const gameinfo = await checked(root, 'gameinfo.gi', io);
   if (!gameinfo?.isFile()) throw new Error('未找到 gameinfo.gi，请重新选择游戏目录。');
+  // Preserve an already enabled entry for third-party dependents, without enabling a disabled one.
+  if (external.length && !keepLoader) keepLoader = require('./cs2-loader.cjs').hasMetamodEntry(await io.readFile(path.join(root,'gameinfo.gi'),'utf8'));
   const files = [], restoreFiles = [];
   let changed = 0, retainedShared = 0, retainedConfig = 0;
   const inventoryReleases = plugin === 'inventory' ? require('./inventory-releases.cjs') : null;
   const payload = plugin === 'demo' ? require('./demo-payload-manifest.json') : plugin === 'map-rotation' ? require('./map-rotation-payload-manifest.json') : (inventoryReleases?.current || manifest);
   const config = 'cfg/rain-alley-inventory.cfg';
-  const historical = plugin === 'bots' ? require('./cs2-legacy-payload-manifest.json').files : plugin === 'demo' ? [...require('./demo-legacy-payload-manifest.json').files, ...require('./demo-1.6.12-historical-hashes.json')] : (inventoryReleases?.historical.flatMap(release => release.files) || []);
+  const historical = plugin === 'bots' ? [...require('./cs2-legacy-payload-manifest.json').files,...require('./runtime-overlay-manifest.json').files] : plugin === 'demo' ? [...require('./demo-legacy-payload-manifest.json').files, ...require('./demo-1.6.12-historical-hashes.json')] : (inventoryReleases?.historical.flatMap(release => release.files) || []);
   const candidates = [...groupKnownFiles([...historical, ...payload.files]).values()];
   if (plugin === 'inventory' && !keepConfig && await checked(root, config, io)) candidates.push({ path: config, hashes: new Set() });
   for (const item of candidates) {
@@ -72,7 +86,8 @@ async function inspectUninstall({ root, removeShared = false, keepConfig = true,
       if (info && !info.isFile()) throw new Error(`插件文件结构异常：${item.path}`);
       const savedData = await io.readFile(path.join(root, savedPath));
       const currentData = info ? await io.readFile(path.join(root, item.path)) : null;
-      restoreFiles.push({ path: item.path, digest: currentData ? hash(currentData) : null, originalDigest: hash(savedData) });
+      const adjusted = item.path === 'gameinfo.gi' && restoreConfig(savedData,removeShared,keepLoader) !== savedData;
+      restoreFiles.push({ adjusted, path: item.path, digest: currentData ? hash(currentData) : null, originalDigest: hash(savedData) });
       continue;
     }
     if (item.path === 'gameinfo.gi') continue;
@@ -94,11 +109,11 @@ async function inspectUninstall({ root, removeShared = false, keepConfig = true,
   const original = await io.readFile(path.join(root, 'gameinfo.gi'));
   const hasOriginalGameinfo = restoreFiles.some(item => item.path === 'gameinfo.gi');
   const cleaned = plugin !== 'bots' || hasOriginalGameinfo ? original : Buffer.from(uninstallGameinfo(original.toString('utf8'), removeShared, keepLoader));
-  const editGameinfo = !hasOriginalGameinfo && !original.equals(cleaned);
-  const fingerprint = hash(JSON.stringify({ root, plugin, removeShared, keepConfig, keepLoader, files, restoreFiles, gameinfo: hash(original) }));
-  return { root, removeShared, keepConfig, files, restoreFiles, changed, retainedShared, retainedConfig, editGameinfo, keepLoader, gameinfoDigest: hash(original), fingerprint };
+  const editGameinfo = restoreFiles.some(item=>item.adjusted) || !original.equals(cleaned);
+  const fingerprint = hash(JSON.stringify({ root, plugin, removeShared, keepConfig, keepLoader, dependents, external, files, restoreFiles, gameinfo: hash(original) }));
+  return { root, dependents, removeShared, keepConfig, files, restoreFiles, changed, retainedShared, retainedConfig, editGameinfo, keepLoader, gameinfoDigest: hash(original), fingerprint };
 }
-async function uninstallPayload({ root, removeShared = false, keepConfig = true, fingerprint, io = fs, plugin = 'bots' }) {
+async function uninstallPayload({ root, keepBackup = true, removeShared = false, keepConfig = true, fingerprint, io = fs, plugin = 'bots' }) {
   const plan = await inspectUninstall({ root, removeShared, keepConfig, io, plugin });
   removeShared = plan.removeShared;
   if (!fingerprint || fingerprint !== plan.fingerprint) throw new Error('文件在预览后发生变化，请重新扫描并确认卸载。');
@@ -137,20 +152,21 @@ async function uninstallPayload({ root, removeShared = false, keepConfig = true,
       await io.mkdir(path.dirname(target), { recursive: true });
       journal.restored.push(item.path); await record();
       const savedData = await io.readFile(source);
-      const restoredData = item.path === 'gameinfo.gi' && plan.keepLoader
-        ? Buffer.from(uninstallGameinfo(savedData.toString('utf8'), false, true))
+      const restoredData = item.path === 'gameinfo.gi'
+        ? restoreConfig(savedData,removeShared,plan.keepLoader)
         : savedData;
       if (restoredData === savedData) await io.copyFile(source, target);
       else await io.writeFile(target, restoredData);
     }
-    if (plan.editGameinfo) {
+    if (plan.editGameinfo && !plan.restoreFiles.some(item=>item.path==='gameinfo.gi')) {
       await checked(root, 'gameinfo.gi', io);
       if (hash(await io.readFile(path.join(root, 'gameinfo.gi'))) !== plan.gameinfoDigest) throw new Error('游戏配置已改变，请重新扫描。');
       await io.writeFile(path.join(backup, 'gameinfo.gi'), original);
       journal.gameinfoEdited = true; await record();
       await io.writeFile(path.join(root, 'gameinfo.gi'), uninstallGameinfo(original.toString('utf8'), removeShared, plan.keepLoader));
     }
-    const originalsInfo = await checked(root, BOT_ORIGINALS_DIR, io);
+    // Only the bot uninstaller consumes the saved game files.
+    const originalsInfo = plugin === 'bots' ? await checked(root, BOT_ORIGINALS_DIR, io) : null;
     if (originalsInfo) {
       await io.rename(originalsRoot, path.join(backup, BOT_ORIGINALS_DIR));
       journal.originalsMoved = true; await record();
@@ -170,6 +186,12 @@ async function uninstallPayload({ root, removeShared = false, keepConfig = true,
     await record().catch(() => {});
     throw new Error(`卸载未完成，${failures.length ? '部分文件需要手动恢复' : '已恢复原文件'}。请关闭 CS2 和 Panel 后重试。恢复记录：${backup}。${cause.message}`);
   }
-  return { removed: plan.files.length, restored: plan.restoreFiles.length, gameinfoEdited: plan.editGameinfo, directory: root, backup, retainedShared: plan.retainedShared };
+  // Never discard rollback material on an error. Only clean this committed transaction.
+  const cleanupPending = [];
+  if (keepBackup === false) {
+    try { await io.rm(backup, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+    catch { cleanupPending.push(backup); }
+  }
+  return { removed: plan.files.length, restored: plan.restoreFiles.length, gameinfoEdited: plan.editGameinfo, directory: root, backup: keepBackup === false ? null : backup, cleanupPending, retainedShared: plan.retainedShared };
 }
 module.exports = { inspectUninstall, uninstallPayload, cleanGameinfo, checked, groupKnownFiles };

@@ -18,10 +18,17 @@ const cachedNsis = fs.existsSync(cacheRoot) ? fs.readdirSync(cacheRoot).flatMap(
 const nsis = cachedNsis || ['C:/Program Files (x86)/NSIS/Bin/makensis.exe', 'C:/Program Files/NSIS/Bin/makensis.exe'].find(fs.existsSync);
 if (!nsis) throw new Error('找不到 NSIS 编译器。');
 const appDir = path.join(root, 'release', 'win-unpacked');
+const guard = path.join(root, 'release', 'InstallerGuard.exe');
+require('node:child_process').execFileSync(
+  path.join(process.env.SystemRoot, 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe'),
+  ['/nologo', '/target:winexe', '/platform:x64', '/codepage:65001', '/optimize+', '/out:' + guard, path.join(__dirname, 'InstallerGuard.cs')],
+  { windowsHide: true, stdio: 'inherit' }
+);
 if (!fs.existsSync(path.join(appDir, 'CS2人机工坊.exe')) || !fs.existsSync(path.join(appDir, 'resources', 'app.asar'))) throw new Error('Electron 应用目录不完整。');
 const esc = (value) => value.replaceAll('\\', '\\\\');
 const output = path.join(root, 'release', `CS2人机工坊-Setup-${version}${prereleaseSuffix}.exe`);
 const replacements = {
+  '@GUARD@': esc(guard),
   '@OUT_FILE@': esc(output), '@VERSION@': version + prereleaseSuffix.replace('-先行版','-ea.').replace('-预览版','-preview.'), '@ICON@': esc(path.join(root, 'assets', 'rain-alley.ico')),
   '@HEADER@': esc(path.join(root, 'assets', 'installer-header.bmp')), '@SIDEBAR@': esc(path.join(root, 'assets', 'installer-sidebar.bmp')),
   '@APP_DIR@': esc(appDir), '@README@': esc(path.join(root, 'README.md'))

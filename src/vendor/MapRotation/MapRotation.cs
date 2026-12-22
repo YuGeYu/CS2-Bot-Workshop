@@ -12,15 +12,15 @@ using System.Security.Cryptography;
 namespace MapRotation;
 
 [MinimumApiVersion(304)]
-public sealed class MapRotationPlugin : BasePlugin
+public sealed partial class MapRotationPlugin : BasePlugin
 {
-    public override string ModuleName => "MapRotation";
-    public override string ModuleVersion => "1.0.0";
-    public override string ModuleAuthor => "LBTV";
-    public override string ModuleDescription => "Optional LBTV fixed map rotation controller.";
+    public override string ModuleName => "CS2 选图工坊";
+    public override string ModuleVersion => "2.0.1";
+    public override string ModuleAuthor => "LBTV / CS2人机工坊";
+    public override string ModuleDescription => "Ban/Pick and ordered map rotation · based on LBTV MapRotation.";
 
-    private const string Prefix = "[MapRotation]";
-    private const string LbtvPrefix = "[LBTV]";
+    private const string Prefix = "[选图工坊]";
+    private const string LbtvPrefix = "[选图工坊]";
     private const int DefaultMaxRounds = 24;
     private const int DefaultCasualMaxRounds = 15;
     private const int DefaultWingmanMaxRounds = 16;
@@ -30,7 +30,6 @@ public sealed class MapRotationPlugin : BasePlugin
     private const string DefaultConfigRelativePath = "addons/counterstrikesharp/configs/plugins/MapRotation/MapRotation.json";
     private const bool DefaultEnabled = false;
     private const float AutoChangeDelaySeconds = 15.0f;
-    private static readonly int[] ChangeWarningSeconds = [5, 3, 2, 1];
     private static readonly string[] SupportedModes = ["competitive", "casual", "wingman", "deathmatch", "armsrace", "retakes", "rush"];
 
     private static readonly RotationMap[] AllMaps =
@@ -80,6 +79,8 @@ public sealed class MapRotationPlugin : BasePlugin
         // Load the saved default once. Console commands can change the active match state.
         var config = LoadPluginConfig();
         _enabled = config.Enabled;
+        _banPick = config.BanPick;
+        ConfigureVoting();
         _rotation = config.Maps;
         _scheduledChange = null;
         _nextMapOverride = null;
@@ -93,6 +94,11 @@ public sealed class MapRotationPlugin : BasePlugin
         RegisterEventHandler<EventGameEnd>(OnGameEnd);
         RegisterEventHandler<EventCsWinPanelMatch>(OnMatchWinPanel);
 
+        AddCommand("lbtv_map_mode", "切换选图模式 rotation / banpick", OnStrategy);
+        AddCommand("lbtv_map_vote", "投票：lbtv_map_vote 编号", (p, c) => CastVote(p, c.ArgCount > 1 ? c.GetArg(1) : null));
+        AddCommandListener("say", OnVoteChat);
+        AddCommandListener("say_team", OnVoteChat);
+        RegisterEventHandler<EventRoundStart>((ev, info) => { ConfigureVoting(); return HookResult.Continue; });
         AddCommand("lbtv_map_rotation", "查看轮换状态。房主或管理员可用 0 或 1 停用或启用。", OnMapRotationCommand);
         AddCommand("lbtv_map_status", "查看轮换状态、当前地图与下一张地图。", OnMapStatusCommand);
         AddCommand("lbtv_map_maps", "按轮换顺序查看地图池。", OnMapPoolCommand);
@@ -106,6 +112,8 @@ public sealed class MapRotationPlugin : BasePlugin
 
     private void OnMapStart(string mapName)
     {
+        _vote = null;
+        AddTimer(1f, ConfigureVoting);
         _currentMap = NormalizeMapName(mapName);
         _currentIndex = FindMapIndex(_currentMap);
         _scheduledChange = null;
@@ -220,9 +228,11 @@ public sealed class MapRotationPlugin : BasePlugin
 
         var oldState = _enabled;
         _enabled = arg == "1";
+        ConfigureVoting();
 
-        if (oldState && !_enabled && _scheduledChange?.Deadline is not null)
+        if (oldState && !_enabled && (_scheduledChange?.Deadline is not null || _vote != null))
         {
+            _vote = null;
             _scheduledChange = null;
             _scheduleSerial++;
             command.ReplyToCommand($"{Prefix} 已取消尚未执行的自动换图。");
@@ -236,6 +246,11 @@ public sealed class MapRotationPlugin : BasePlugin
     {
         if (!AuthorizeManagementCommand(player, command))
         {
+            return;
+        }
+        if (_vote != null)
+        {
+            command.ReplyToCommand("投票进行中。如需取消，请先执行 lbtv_map_rotation 0。");
             return;
         }
 
@@ -267,6 +282,11 @@ public sealed class MapRotationPlugin : BasePlugin
         {
             return;
         }
+        if (_vote != null)
+        {
+            command.ReplyToCommand("投票进行中。如需取消，请先执行 lbtv_map_rotation 0。");
+            return;
+        }
 
         if (command.ArgCount is < 2 or > 3)
         {
@@ -284,7 +304,7 @@ public sealed class MapRotationPlugin : BasePlugin
         if (requestedMap.Equals("clear", StringComparison.OrdinalIgnoreCase))
         {
             _nextMapOverride = null;
-            command.ReplyToCommand($"{Prefix} 临时指定已清除，下次按图池顺序轮换。");
+            command.ReplyToCommand($"{Prefix} 临时指定已清除，下次恢复当前选图模式。");
             Log($"Command lbtv_map_set_next clear by {DescribeCaller(player, command)}.");
             return;
         }
@@ -299,7 +319,7 @@ public sealed class MapRotationPlugin : BasePlugin
         }
 
         _nextMapOverride = map;
-        command.ReplyToCommand($"{Prefix} 临时下一项：{FormatTarget(map)}。只生效一次，之后按顺序轮换。");
+        command.ReplyToCommand($"{Prefix} 临时下一项：{FormatTarget(map)}。只生效一次，之后恢复当前选图模式。");
         Log($"Command lbtv_map_set_next by {DescribeCaller(player, command)}: next={FormatTarget(map)}");
     }
 
@@ -359,9 +379,17 @@ public sealed class MapRotationPlugin : BasePlugin
         {
             return;
         }
+        if (_vote != null)
+        {
+            command.ReplyToCommand("投票进行中。如需取消，请先执行 lbtv_map_rotation 0。");
+            return;
+        }
 
+        if (_scheduledChange != null) { command.ReplyToCommand("换图已排定，请在下一张地图重载。"); return; }
         var config = LoadPluginConfig();
         _enabled = config.Enabled;
+        _banPick = config.BanPick;
+        ConfigureVoting();
         _rotation = config.Maps;
         _currentMap = NormalizeMapName(Server.MapName);
         _currentIndex = FindMapIndex(_currentMap);
@@ -374,8 +402,8 @@ public sealed class MapRotationPlugin : BasePlugin
         }
 
         var nextMap = GetNextTarget(_currentMap, logFallback: false);
-        command.ReplyToCommand($"{Prefix} 配置已重载。当前玩法={_rotationModeLabel}，自动轮换={BoolToInt(_enabled)}，当前地图={_currentMap}，下一项={ (nextMap is null ? "无可用目标" : FormatTarget(nextMap)) }");
-        Log($"Command lbtv_map_reload by {DescribeCaller(player, command)}: mode={_rotationModeLabel}, enabled={BoolToInt(_enabled)}, maps={FormatRotationList()}");
+        command.ReplyToCommand($"{Prefix} 配置已重载。当前玩法={_rotationModeLabel}，{StrategyName}={BoolToInt(_enabled)}，当前地图={_currentMap}，下一项={(_banPick && _nextMapOverride == null ? "结算投票" : nextMap is null ? "无可用目标" : FormatTarget(nextMap))}");
+        Log($"Command lbtv_map_reload by {DescribeCaller(player, command)}: strategy={StrategyName}, mode={_rotationModeLabel}, enabled={BoolToInt(_enabled)}, maps={FormatRotationList()}");
     }
 
     private void ScheduleNextMap(string reason, float delaySeconds)
@@ -388,7 +416,7 @@ public sealed class MapRotationPlugin : BasePlugin
             return;
         }
 
-        if (_scheduledChange is not null)
+        if (_vote != null || _scheduledChange is not null)
         {
             Log($"Not scheduling changelevel because one is already scheduled. reason={reason}, current={currentMap}");
             return;
@@ -400,6 +428,12 @@ public sealed class MapRotationPlugin : BasePlugin
             Log($"Not scheduling changelevel because the configured rotation has no targets. reason={reason}");
             return;
         }
+        if (_banPick && _nextMapOverride == null && StartVote(currentMap, nextTarget)) return;
+        ScheduleTarget(reason, delaySeconds, nextTarget, currentMap);
+    }
+
+    private void ScheduleTarget(string reason, float delaySeconds, RotationMap nextTarget, string currentMap)
+    {
         _scheduledChange = new(nextTarget, Server.TickedTime + delaySeconds);
         var scheduleId = ++_scheduleSerial;
 
@@ -417,14 +451,11 @@ public sealed class MapRotationPlugin : BasePlugin
         });
 
         var displayName = FormatTarget(nextTarget);
-        foreach (var secondsLeft in ChangeWarningSeconds)
+        // Refresh once per second with overlapping HUD lifetimes to avoid gaps between ticks.
+        for (var elapsed = 1; elapsed < delaySeconds; elapsed++)
         {
-            if (secondsLeft >= delaySeconds)
-            {
-                continue;
-            }
-
-            AddTimer(delaySeconds - secondsLeft, () =>
+            var secondsLeft = (int)Math.Ceiling(delaySeconds - elapsed);
+            AddTimer(elapsed, () =>
             {
                 if (_scheduledChange?.Deadline is not null && scheduleId == _scheduleSerial)
                 {
@@ -458,7 +489,7 @@ public sealed class MapRotationPlugin : BasePlugin
             {
                 if (player.IsValid && !player.IsBot && !player.IsHLTV)
                 {
-                    player.PrintToCenterHtml(html, announceInChat ? 2 : 1);
+                    player.PrintToCenterHtml(html, 2);
                 }
             }
         }
@@ -482,14 +513,7 @@ public sealed class MapRotationPlugin : BasePlugin
         Server.PrintToChatAll($"{LbtvPrefix} 感谢所有提供帮助、测试和反馈的朋友们。");
     }
 
-    private void ReplyStatus(CommandInfo command)
-    {
-        var currentMap = GetCurrentMap();
-        var nextTarget = _scheduledChange?.Target ?? GetNextTarget(currentMap, logFallback: false);
-        var indexText = _currentIndex >= 0 ? _currentIndex.ToString() : "not-in-list";
-
-        command.ReplyToCommand($"{Prefix} mode={_rotationModeLabel}, enabled={BoolToInt(_enabled)}, current={currentMap}, index={indexText}, next={(nextTarget is null ? "no-target" : FormatTarget(nextTarget))}");
-    }
+    private void ReplyStatus(CommandInfo command) => OnMapStatusCommand(null, command);
 
     private void OnMapStatusCommand(CCSPlayerController? player, CommandInfo command)
     {
@@ -498,8 +522,10 @@ public sealed class MapRotationPlugin : BasePlugin
         var currentName = currentMap == "unknown" ? "未知地图" : FormatMapName(currentMap);
         var enabledText = _enabled ? "已启用" : "已停用";
         var position = _currentIndex >= 0 ? $"轮换第 {_currentIndex + 1}/{_rotation.Length} 项" : "当前组合未入池";
-        command.ReplyToCommand($"{Prefix} 自动轮换{enabledText}。当前：{currentName}，{position}。");
+        command.ReplyToCommand($"{Prefix} {StrategyName}{enabledText}。当前：{currentName}，{position}。");
 
+        if (_vote != null) { command.ReplyToCommand("正在" + (_vote.Banning ? "禁图" : "选图") + "，聊天输入 !bp 编号。"); return; }
+        if (_enabled && _banPick && scheduledChange == null && _nextMapOverride == null) { command.ReplyToCommand("结算后由玩家投票决定下一张地图。"); return; }
         var nextTarget = scheduledChange?.Target ?? GetNextTarget(currentMap, logFallback: false);
         if (nextTarget is null)
         {
@@ -526,14 +552,14 @@ public sealed class MapRotationPlugin : BasePlugin
     {
         var currentMap = GetCurrentMap();
         var nextTarget = _scheduledChange?.Target ?? GetNextTarget(currentMap, logFallback: false);
-        command.ReplyToCommand($"{Prefix} 模式与地图轮换共 {_rotation.Length} 项，按编号依次切换。");
+        command.ReplyToCommand($"{Prefix} 地图池共 {_rotation.Length} 项，当前选图方式：{StrategyName}。");
 
         for (var index = 0; index < _rotation.Length; index++)
         {
             var map = _rotation[index];
             var currentMark = index == _currentIndex ? " [当前]" : string.Empty;
             var nextMark = nextTarget is not null && SameTarget(map, nextTarget)
-                ? (_nextMapOverride is not null && SameTarget(_nextMapOverride, map) ? " [临时下一项]" : " [下一项]")
+                ? (_nextMapOverride is not null && SameTarget(_nextMapOverride, map) ? " [临时下一项]" : _banPick && _scheduledChange == null ? " [候选起点]" : " [下一项]")
                 : string.Empty;
             command.ReplyToCommand($"{index + 1}. {FormatTarget(map)}{currentMark}{nextMark}");
         }
@@ -940,7 +966,7 @@ public sealed class MapRotationPlugin : BasePlugin
                 maps = selected.ToArray();
             }
 
-            return new ConfigParseResult(true, new PluginConfig(enabled.GetBoolean(), maps), "config");
+            return new ConfigParseResult(true, new PluginConfig(enabled.GetBoolean(), maps, document.RootElement.TryGetProperty("strategy", out var strategy) && strategy.ValueKind == JsonValueKind.String && strategy.GetString() == "banpick"), "config");
         }
         catch (JsonException)
         {
@@ -986,7 +1012,7 @@ public sealed class MapRotationPlugin : BasePlugin
 
     private sealed record ScheduledMapChange(RotationMap Target, double? Deadline);
 
-    private sealed record PluginConfig(bool Enabled, RotationMap[] Maps);
+    private sealed record PluginConfig(bool Enabled, RotationMap[] Maps, bool BanPick = false);
 
     private sealed record ConfigParseResult(bool IsValid, PluginConfig Config, string Reason);
 

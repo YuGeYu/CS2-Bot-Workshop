@@ -23,7 +23,7 @@ const manifestFiles = files.map(([relativePath, source]) => {
   return { path: relativePath, sha256: crypto.createHash('sha256').update(fs.readFileSync(destination)).digest('hex') };
 });
 fs.writeFileSync(path.join(root, 'src/map-rotation-payload-manifest.json'), JSON.stringify({
-  version: '1.0.0',
+  version: '2.0.1',
   upstreamCommit: 'f1b0cc450ecb5d3479def51cb2c4f3e0e98f60bb',
   files: manifestFiles,
 }, null, 2) + '\n');

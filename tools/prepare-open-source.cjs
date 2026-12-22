@@ -6,13 +6,13 @@ const root = path.resolve(__dirname, '..');
 const stamp = new Date().toISOString().replace(/[^0-9]/g, '');
 const out = path.join(root, 'release', 'opensource-preview-' + stamp);
 const files = ['.gitattributes', '.gitignore', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'package.json', 'package-lock.json', 'start.cjs', 'cloudflare-config.json', 'installer.template.nsi', '设计规范.md', '功能模块规范.md'];
-const dirs = ['src', 'assets', 'design-system', 'docs'];
+const dirs = ['src', 'assets', 'design-system', 'docs', 'skills/cs2-workshop-tools'];
 const excludedTools = new Set(['install-local-cs2.cjs', 'prepare-developer.cjs', 'verify-deployment.cjs', 'packaged-root-check.cjs']);
 const excludedGeneratedDirectories = new Set(['.git', 'node_modules', 'bin', 'obj', '.vs', 'coverage', 'dist', 'dist_electron']);
 const excludedDocumentation = /(?:交付报告|发布报告|夸克更新发布说明)/;
 const binaryExtensions = new Set(['.ai', '.bmp', '.dll', '.exe', '.icns', '.ico', '.jpg', '.jpeg', '.pdf', '.png', '.webp', '.woff2', '.zip']);
 function normalizeSourceFile(name, data) {
-  if (binaryExtensions.has(path.extname(name).toLowerCase()) || data.includes(0)) return data;
+  if (name.startsWith('skills/cs2-workshop-tools/') || binaryExtensions.has(path.extname(name).toLowerCase()) || data.includes(0)) return data;
   return Buffer.from(data.toString('utf8').replace(/\r\n?/g, '\n'), 'utf8');
 }
 function walk(relative) {
@@ -63,7 +63,8 @@ for (const name of files) {
   const bundledBiliDesk = (name === 'assets/clients/BiliDesk-win-x64.zip' && crypto.createHash('sha256').update(data).digest('hex') === biliManifest.archiveSha256) || (name === 'assets/clients/BiliDesk-1.6.2-source.zip' && crypto.createHash('sha256').update(data).digest('hex') === biliManifest.sourceSha256);
   const xcmManifest = require('../src/xcmusic-payload-manifest.json');
   const bundledXCMusic = (name === 'assets/clients/XCMusic-win-x64.zip' && crypto.createHash('sha256').update(data).digest('hex') === xcmManifest.archiveSha256) || (name === 'assets/clients/XCMusic-0.3.1-source.zip' && crypto.createHash('sha256').update(data).digest('hex') === xcmManifest.sourceSha256);
-  if (!bundledOverlay && !bundledXCMusic && !bundledBiliDesk && !bundledDemo && !bundledMapRotation && !bundledInventory && !bundledRuntime && ['.exe', '.dll', '.zip', '.vpk', '.db', '.sqlite', '.enc', '.pem', '.key'].includes(path.extname(name).toLowerCase())) throw new Error('Private or external binary file: ' + name);
+  const bundledSkill = name === 'src/skill-package/cs2-workshop-tools.zip' && crypto.createHash('sha256').update(data).digest('hex') === require('../src/skill-package/manifest.json').sha256;
+  if (!bundledSkill && !bundledOverlay && !bundledXCMusic && !bundledBiliDesk && !bundledDemo && !bundledMapRotation && !bundledInventory && !bundledRuntime && ['.exe', '.dll', '.zip', '.vpk', '.db', '.sqlite', '.enc', '.pem', '.key'].includes(path.extname(name).toLowerCase())) throw new Error('Private or external binary file: ' + name);
   manifest.push({ path: name, bytes: data.length, sha256: crypto.createHash('sha256').update(data).digest('hex') });
 }
 

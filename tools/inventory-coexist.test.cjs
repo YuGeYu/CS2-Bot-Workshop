@@ -41,8 +41,8 @@ test('real ZIP lifecycle: standalone, both install orders, both uninstalls, rein
     assert.ok(await exists(inventory)); assert.ok(await exists(api)); assert.ok(!await exists(bot));
     assert.ok(!await exists('Panel.exe'));
     assert.ok(!await exists('addons/metamod/BotController.vdf'));
-    assert.equal(await fs.readFile(path.join(first.backup, 'addons/counterstrikesharp/plugins/OtherPlugin/Other.dll'), 'utf8'), 'third party');
-    assert.ok(!await exists('addons/metamod/thirdparty.vdf'));
+    assert.equal(await fs.readFile(path.join(root, 'addons/counterstrikesharp/plugins/OtherPlugin/Other.dll'), 'utf8'), 'third party');
+    assert.ok(await exists('addons/metamod/thirdparty.vdf'));
     assert.ok((await fs.readFile(file('gameinfo.gi'), 'utf8')).includes('custom-player-content'));
     const loader = require('../src/cs2-loader.cjs');
     const steamInfo = 'GameInfo { FileSystem { SearchPaths {\n Game csgo\n Game custom-player-content\n} } }';
@@ -72,7 +72,7 @@ test('real ZIP lifecycle: standalone, both install orders, both uninstalls, rein
     await installInventory({ root, archive, runtimeArchive, keepBackup: false });
     assert.ok(await exists(bot)); assert.ok(await exists(inventory));
     await remove('inventory'); await remove('bots');
-    assert.ok(!await exists(bot)); assert.ok(!await exists(inventory)); assert.ok(!await exists(api));
+    assert.ok(!await exists(bot)); assert.ok(!await exists(inventory)); assert.ok(await exists(api), 'unknown plugins may still need CSS');
   } finally { await fs.rm(base, { recursive: true, force: true, maxRetries: 5 }); }
 });
 

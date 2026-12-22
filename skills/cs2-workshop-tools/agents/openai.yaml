@@ -1,0 +1,4 @@
+interface:
+  display_name: "CS2人机工坊 · 玩家工具创作"
+  short_description: "制作工坊本地小工具，或通过已登录客户端公开发布到玩家来信"
+  default_prompt: "用 $cs2-workshop-tools 帮我制作一个人机训练工具，先在本地检查，不要公开发布。"

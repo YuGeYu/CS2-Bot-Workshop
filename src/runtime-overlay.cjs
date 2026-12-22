@@ -3,6 +3,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const manifest = require('./runtime-overlay-manifest.json');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
+const current = new Map(manifest.files.map(i=>[i.path,i.sha256]));
+const bundledArchive=()=>path.join(__dirname,'../assets/plugins/cs2-shared-runtime.zip');
 async function hasCompatibleRuntime(root) {
   const { shared, demoOverlap } = require('./cs2-ownership.cjs');
   const { checked } = require('./cs2-uninstaller.cjs');
@@ -15,7 +17,7 @@ async function hasCompatibleRuntime(root) {
   for (const item of require('./cs2-payload-manifest.json').files.filter(item=>shared(item.path) && !demoOverlap(item.path) && !item.path.includes('/configs/'))) {
     try {
       const info=await checked(root,item.path);
-      if(!info?.isFile() || hash(await fs.readFile(path.join(root,item.path)))!==item.sha256) return false;
+      if(!info?.isFile() || hash(await fs.readFile(path.join(root,item.path)))!==(current.get(item.path)||item.sha256)) return false;
     } catch { return false; }
   }
   return true;
@@ -33,4 +35,17 @@ async function applyRuntimeOverlay(stage, temp, extract) {
     await fs.mkdir(path.dirname(target),{recursive:true}); await fs.copyFile(source,target);
   }
 }
-module.exports = { applyRuntimeOverlay, hasCompatibleRuntime };
+async function stageShared(stage,temp,extract) {
+  const base=require('./shared-runtime-manifest.json');
+  const zip=path.join(temp,'runtime.zip');
+  await fs.copyFile(bundledArchive(),zip);
+  if(hash(await fs.readFile(zip))!==base.archiveSha256)throw Error('内置共享运行库损坏，请重新安装工坊。');
+  await extract(zip,temp);
+  for(const item of base.files){
+    const from=path.join(temp,item.path),to=path.join(stage,item.path);
+    if(hash(await fs.readFile(from))!==item.sha256)throw Error('共享运行库文件校验失败：'+item.path);
+    await fs.mkdir(path.dirname(to),{recursive:true});await fs.copyFile(from,to);
+  }
+  await applyRuntimeOverlay(stage,temp,extract);
+}
+module.exports = { stageShared,bundledArchive,applyRuntimeOverlay, hasCompatibleRuntime };

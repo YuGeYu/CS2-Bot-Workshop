@@ -37,10 +37,51 @@ Function .onInit
 initDone:
 FunctionEnd
 
+Function EnsureWorkshopStopped
+  InitPluginsDir
+  File /oname=$PLUGINSDIR\InstallerGuard.exe "@GUARD@"
+checkRunning:
+  ClearErrors
+  ExecWait '"$PLUGINSDIR\InstallerGuard.exe" check "$INSTDIR\CS2人机工坊.exe"' $0
+  IfErrors checkFailed
+  StrCmp $0 0 done
+  IfSilent blocked
+  StrCmp $0 11 legacy
+  StrCmp $0 10 0 checkFailed
+  MessageBox MB_OKCANCEL|MB_ICONQUESTION|MB_DEFBUTTON2 "CS2人机工坊正在运行。$\r$\n$\r$\n请先保存未完成的内容。点击“确定”将关闭工坊，退出后继续安装。点击“取消”将退出安装，工坊会保持运行。" IDOK requestQuit IDCANCEL cancelled
+requestQuit:
+  StrCpy $1 "quit"
+  Goto stop
+legacy:
+  MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "CS2人机工坊正在运行。$\r$\n$\r$\n旧版不支持自动正常退出。点击“确定”将强制关闭该版本并继续安装，未保存的内容会丢失。请先保存内容，并等待插件操作完成。$\r$\n$\r$\n点击“取消”将退出安装，工坊会保持运行。" IDCANCEL cancelled
+  StrCpy $1 "end-legacy"
+stop:
+  ClearErrors
+  ExecWait '"$PLUGINSDIR\InstallerGuard.exe" $1 "$INSTDIR\CS2人机工坊.exe"' $0
+  IfErrors checkFailed
+  StrCmp $0 0 done
+checkFailed:
+  IfSilent blocked
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "无法确认工坊已完全退出。请等待工具操作完成，从系统托盘退出 CS2人机工坊，然后重试。尚未覆盖安装文件。" IDRETRY checkRunning
+cancelled:
+  SetErrorLevel 1
+  Quit
+blocked:
+  SetErrorLevel 2
+  Quit
+done:
+FunctionEnd
+
 Section "主程序"
   SetShellVarContext current
+  Call EnsureWorkshopStopped
   SetOutPath "$INSTDIR"
   File /r "@APP_DIR@\*"
+  FileOpen $0 "$INSTDIR\workshop-quit-v1.flag" w
+  IfErrors InstallCopyFailed
+  FileWrite $0 "1"
+  FileClose $0
+  IfErrors InstallCopyFailed
   IfFileExists "$INSTDIR\CS2人机工坊.exe" 0 InstallCopyFailed
   IfFileExists "$INSTDIR\resources\app.asar" 0 InstallCopyFailed
   File /oname=README.txt "@README@"

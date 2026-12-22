@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="./xcmusic.css" />
     <link rel="stylesheet" href="./bilidesk.css" />
     <link rel="stylesheet" href="./player-tools.css" />
+    <link rel="stylesheet" href="./skill-center.css" />
     <link rel="stylesheet" href="./airlight.css" />
     <link rel="stylesheet" href="./web-extensions.css" />
     <link rel="stylesheet" href="./app-update.css" />
@@ -24,6 +25,7 @@
     <style>:root:root body :is(.brand-mark,.new-tab-mark,.auth-emblem){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}</style>
   <link rel="stylesheet" href="./workbench.css" />
     <link rel="stylesheet" href="./flat.css" />
+    <link rel="stylesheet" href="./plugin-layout.css" />
   </head>
   <body>
     <main class="app-shell" id="appShell" aria-label="CS2人机工坊">
@@ -52,6 +54,7 @@
         <section class="home-layout">
           <section class="workspace" aria-live="polite">
             <section class="notebook-page" id="notebookPage" aria-label="本机笔记本" hidden><div id="notebookMount"></div></section>
+            <section class="player-letters-page" id="skillCenterPage" aria-label="工坊创作 Skill" hidden></section>
             <section class="player-letters-page" id="playerLettersPage" aria-labelledby="communityHeading" hidden></section>
 
             <section class="detail-page" id="detailPage" hidden aria-labelledby="detailTitle">
@@ -105,7 +108,7 @@
       <div class="auth-window-bar"><span>CS2人机工坊</span><div class="auth-window-actions"><button id="authMinimizeButton" aria-label="最小化窗口" title="最小化窗口"><svg viewBox="0 0 24 24"><path d="M5 17h14"/></svg></button><button id="authTrayButton" aria-label="最小化到系统托盘" title="最小化到系统托盘"><svg viewBox="0 0 24 24"><path d="M12 3v9m-5-5a9 9 0 1 0 10 0"/></svg></button><button id="authExitButton" aria-label="退出CS2人机工坊" title="退出CS2人机工坊"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
       <div class="auth-content">
         <div class="auth-emblem"><img src="./app-icon.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></div>
-        <div class="auth-eyebrow"><span class="eyebrow-line"></span><span>人机增强 · 库存换肤 · 地图轮换</span></div>
+        <div class="auth-eyebrow"><span class="eyebrow-line"></span><span>人机增强 · 库存换肤 · 选图工坊</span></div>
         <h1 id="authTitle">欢迎回到<span>CS2人机工坊</span></h1>
         <p class="auth-lede">登录你的账号，继续使用常用工具。</p>
         <div class="auth-mode-switch" role="group" aria-label="登录或注册"><button type="button" data-auth-view="login" aria-pressed="true">账号登录</button><button type="button" data-auth-view="register" aria-pressed="false">创建账号</button></div>
@@ -149,6 +152,16 @@
       <p class="all-tabs-hint">点击切换页面，右侧 × 关闭标签；向下滚动可查看更多。</p>
       <div class="all-tabs-list" id="allTabsList" aria-label="所有已打开的标签页"></div>
     </dialog>
+    <aside id="sponsorNotice" hidden aria-labelledby="sponsorTitle" aria-live="polite">
+      <span>CS2人机工坊 · 第 <b id="sponsorCount"></b> 次使用</span>
+      <h2 id="sponsorTitle">谢谢你一直使用工坊</h2>
+      <p>如果工坊帮到了你，欢迎赞助我们继续开发和维护。赞助完全自愿，不影响任何功能。</p>
+      <img id="sponsorCode" hidden alt="CS2人机工坊赞赏码" width="240" height="240">
+      <div>
+        <button type="button" id="sponsorShow" aria-controls="sponsorCode" aria-expanded="false">查看赞赏码</button>
+        <button type="button" id="sponsorDismiss">暂不赞助</button>
+      </div>
+    </aside>
     <script type="module" src="./renderer.js"></script>
   </body>
 </html>

@@ -5,7 +5,7 @@ const versionPattern = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:
 export function mountReleasePanel(host, desktop, confirm, active) {
   host.innerHTML = `<h2 tabindex="-1">版本发布</h2><p>安装包先分享至夸克；发布后，工坊玩家可在关于页收到更新。请核对最终安装包，无需在这里上传文件。</p>
     <form class="release-editor" data-release-form><fieldset><legend>登记新版</legend>
-      <label>稳定版 / 先行版<input name="version" required maxlength="32" placeholder="1.0.4 或 1.0.4-先行版14" autocomplete="off"></label>
+      <label>稳定版 / 先行版<input name="version" required maxlength="32" placeholder="1.0.5 或 1.0.6-先行版1" autocomplete="off"></label>
       <p>安装包文件名：<strong data-file-name>等待版本号</strong></p>
       <label>夸克分享链接<input name="quarkUrl" type="url" maxlength="600" placeholder="https://pan.quark.cn/s/…" required></label>
       <label>安装包大小（字节）<input name="size" inputmode="numeric" type="number" min="1024" max="3221225472" step="1" required></label>
@@ -51,7 +51,7 @@ export function mountReleasePanel(host, desktop, confirm, active) {
     if (!visible()) return;
     ready = true;
     render(data.entries);
-    if (showStatus) feedback(`稳定版填 1.0.4，先行版填 1.0.4-先行版14。已发布的版本可暂停或恢复。`);
+    if (showStatus) feedback(`稳定版填 1.0.5，先行版填 1.0.6-先行版1。已发布的版本可暂停或恢复。`);
   }
   async function action(work) {
     if (busy || !visible()) return;
@@ -65,7 +65,7 @@ export function mountReleasePanel(host, desktop, confirm, active) {
     if (!ready) return;
     void action(async () => {
       const data = new FormData(form), version = String(data.get('version')).trim();
-      if (!versionPattern.test(version)) { feedback('请填写 1.0.4 或 1.0.4-先行版14 等版本号。'); form.elements.version.focus(); return; }
+      if (!versionPattern.test(version)) { feedback('请填写 1.0.5 或 1.0.6-先行版1 等版本号。'); form.elements.version.focus(); return; }
       const quarkUrl = String(data.get('quarkUrl')).trim(), size = Number(data.get('size')), sha256 = String(data.get('sha256')).trim();
       if (!await confirm(`发布 ${version}？`, `玩家将收到更新。请核对「CS2人机工坊-Setup-${version}.exe」（${size} 字节），夸克链接：${quarkUrl}，SHA-256：${sha256}。发布后不可覆盖同版本。`, [{label:'返回修改',value:false},{label:'确认发布',value:true}]) || !visible()) return;
       await desktop.management({action:'release-publish',fileName:'CS2人机工坊-Setup-'+version+'.exe',version,confirmVersion:version,quarkUrl,size,sha256,notes:String(data.get('notes')).trim()});

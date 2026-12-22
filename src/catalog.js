@@ -1,3 +1,5 @@
+import { polishPlugin } from './plugin-layout.js';
+import { mountBackupCard, showPlan, syncVisible, installWithPreferences, reviewInstall, removePlugin, backupResult } from './cs2-preferences.js';
 import {enterWorkbench,pageChange,pane,updateName} from './workbench.js';
 import { celebrate } from './celebration.js';
 
@@ -77,7 +79,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&'
 const typeLabel = (feature) => featureCategoryName(feature);
 const mapRotationModeNames = { competitive: '竞技', casual: '休闲', wingman: '搭档', deathmatch: '死亡竞赛', armsrace: '军备竞赛', retakes: '回防' , rush: '冲锋' };
 const defaultMapRotationIds = Object.keys(mapRotationModeNames).flatMap(mode => mapRotationMaps.filter(map => map.default && map.modes.includes(mode)).map(map => `${mode}|${map.id}`));
-const state = { username: null, displayName: '', installed: new Set(['street-postcard']), updateAvailable: new Set(), selected: 'street-postcard', profileUsername: null, profile: null, preferences: { muted: true, lightweight: false, theme: 'dark', favorites: [], history: [], navigationPolicy: 'allowlist', allowedHosts: [], blockedHosts: [], allowHttp: false, allowLocalNetwork: false, allowPopups: false, allowExternalProtocols: false, downloadsEnabled: true, downloadBaseUrl: 'https://vault.600318.xyz/', downloadDirectory: '', allowedPermissions: [], closeToTray: true, webBookmarks: [], autoExpandSearchInput: true, mapRotationDefaultEnabled: false, mapRotationMaps: defaultMapRotationIds }, ready: false };
+const state = { username: null, displayName: '', installed: new Set(['street-postcard']), updateAvailable: new Set(), selected: 'street-postcard', profileUsername: null, profile: null, preferences: { muted: true, lightweight: false, theme: 'dark', favorites: [], history: [], navigationPolicy: 'allowlist', allowedHosts: [], blockedHosts: [], allowHttp: false, allowLocalNetwork: false, allowPopups: false, allowExternalProtocols: false, downloadsEnabled: true, downloadBaseUrl: 'https://vault.600318.xyz/', downloadDirectory: '', allowedPermissions: [], closeToTray: true, webBookmarks: [], autoExpandSearchInput: true, mapRotationStrategy: 'rotation', mapRotationDefaultEnabled: false, mapRotationMaps: defaultMapRotationIds }, ready: false };
 const communityLinks = Object.freeze({ bilibili: 'https://space.bilibili.com/1404249584', qq: 'https://qm.qq.com/q/DXLtk0KFby' });
 
 let offlineMode = false;
@@ -110,6 +112,7 @@ const toolPageIds = {
   'profile-page': 'profilePage',
   notebook: 'notebookPage',
   'player-letters': 'playerLettersPage',
+  'workshop-skill': 'skillCenterPage',
 };
 
 function selectToolTab(feature) {
@@ -132,7 +135,7 @@ function mountTool(feature) {
   mountedToolId = feature.id;
   ++commentRequest;
   replyTarget = saved?.replyTarget || null; loadedComments = saved?.loadedComments || []; commentsBefore = saved?.commentsBefore || null;
-  if (saved) detailPage.append(saved.fragment);
+  if (saved) { detailPage.append(saved.fragment); syncVisible(); }
   else detailPage.append(...detailTemplate.map(node => node.cloneNode(true)));
   detailPage.scrollTop = saved?.scroll || 0;
   return !saved;
@@ -339,6 +342,8 @@ function historyIds() { return Array.isArray(state.preferences.history) ? state.
 function historyWith(id) { return [id, ...historyIds().filter((value) => value !== id)].slice(0, 300); }
 
 function featureStatusLabel(feature) {
+  const h=diskHealth.get(feature.id);
+  if(h && h.status!=='已安装')return h.status;
   if (feature.availability !== 'ready') return '尚未上架';
 
   if (feature.kind === 'desktop-app' || feature.kind === 'desktop-plugin') {
@@ -348,7 +353,43 @@ function featureStatusLabel(feature) {
   return '直接使用';
 }
 
+const diskHealth=new Map();
+function showHealth($, result, key, installId, removeId) {
+  const h=result.health?.[key];
+  if(!h)return;
+  const badge=$('#detailStatus'),install=$('#'+installId),remove=$('#'+removeId);
+  const box=install.closest('.plugin-panel');
+  box?.querySelector('.plugin-health')?.remove();
+  badge.toggleAttribute('data-repair',h.repair);
+  if(h.repair || h.status==='未安装') {
+    badge.textContent=h.status;
+    badge.classList.remove('is-installed','is-update');
+    $('#detailState').textContent=h.status;
+  }
+  for(const b of [install,remove]) b.dataset.normalLabel??=b.textContent;
+  install.textContent=h.repair?'修复安装':install.dataset.normalLabel;
+  remove.textContent=h.repair?'清理残留':remove.dataset.normalLabel;
+  if(!box)return;
+  if(!h.repair){
+    if(key==='bots' && result.loaderEnabled && h.missingFramework.some(p=>p.endsWith('/server.dll'))){
+      const orphan=document.createElement('div');
+      orphan.className='plugin-health';
+      orphan.textContent='Metamod 加载入口仍开启，但未找到加载器。可在「检查插件环境」中确认并关闭共享入口。';
+      install.closest('.plugin-row').before(orphan);
+    }
+    return;
+  }
+  const info=document.createElement('details'),head=document.createElement('summary'),list=document.createElement('pre');
+  info.className='plugin-health';
+  const missing=[...h.missing,...h.missingFramework];
+  head.textContent=h.status+' · 检出 '+h.found.length+' 项，缺少或为空 '+missing.length+' 项。'+
+    (h.active?'仍有插件组件，部分功能可能继续运行。':'仅发现相关文件。')+' 展开查看';
+  list.textContent='缺少或为空：\n'+missing.join('\n')+'\n检测到：\n'+h.found.join('\n')+
+    '\n修复将重新安装；清理将预览并卸载此插件，按备份偏好执行。';
+  info.append(head,list);install.closest('.plugin-row').before(info);
+}
 function updateCs2PluginStatuses(result) {
+  for(const [key,h] of Object.entries(result.health||{}))diskHealth.set('cs2-'+(key==='mapRotation'?'map-rotation':key),h);
   for (const [id, present, needsUpdate] of [
     ['cs2-bots', result.bots, result.botsNeedsUpdate],
     ['cs2-inventory', result.inventory, result.inventoryNeedsUpdate],
@@ -375,6 +416,7 @@ function showPage(page) {
   }
   notebookPage.hidden = page !== 'notebook';
   playerLettersPage.hidden = page !== 'player-letters';
+  $('#skillCenterPage').hidden = page !== 'workshop-skill';
 
   if (page==='desk'||page==='dock')activeBrowserTabId='';
 
@@ -540,6 +582,15 @@ async function openFeature(featureId) {
     showNetdiskTool();
     return;
   }
+  if (feature.id === 'workshop-skill') {
+    showPage('workshop-skill');
+    const page = $('#skillCenterPage');
+    try {
+      const { openSkillCenter } = await import('./skill-center.js');
+      if (!page.hidden) await openSkillCenter(page, desktop);
+    } catch { page.textContent = '创作 Skill 页面未能加载，请重新打开。'; }
+    return;
+  }
   if (feature.id === 'player-letters') {
 
     showPage('player-letters');
@@ -595,19 +646,27 @@ function renderDetail(feature) {
   const quarkCommentLink = $('#cs2QuarkCommentLink');
   if (feature.id === 'cs2-bots' && quarkCommentLink && feature.quarkUrl) quarkCommentLink.href = feature.quarkUrl;
   if (feature.id === 'cs2-bots') {
-    actions.innerHTML = `<p class="cs2-download-note">安装包来自官方 v${escapeHtml(feature.version)} Release，下载后会校验完整性。安装前可确认清理其他插件，并选择是否保留备份。</p><button class="action-secondary" id="downloadCs2Package" type="button">${actionSvg('open')}${feature.quarkUrl ? '打开夸克资源包' : '打开官方 Release 下载页'}</button><button class="action-secondary" id="netdiskCs2Package" type="button"${feature.quarkUrl ? '' : ' hidden'}>${actionSvg('open')}用网盘工具获取下载地址</button><div class="cs2-install-controls"><label>CS2 游戏目录<input id="cs2Directory" type="text" readonly placeholder="自动识别或选择 CS2 安装目录" /></label><button class="action-secondary" id="chooseCs2Directory" type="button">选择目录</button><label>官方 ZIP 文件（可选）<input id="cs2Archive" type="text" readonly placeholder="留空时自动从官方 Release 下载" /></label><button class="action-secondary" id="chooseCs2Archive" type="button">选择 ZIP</button><p class="cs2-download-note" id="cs2ArchiveHint" role="status">选择后会自动记住，下次无需重复查找。</p><button class="action-primary" id="installCs2Package" type="button">${actionSvg('check')}一键安装并打开 Panel</button><button class="action-secondary" id="openCs2Panel" type="button">打开 Panel</button><div class="cs2-uninstall-section"><div><strong>卸下人机增强</strong><p>按官方清单移除插件文件，保留其他内容。卸载前会预览范围，并自动保存恢复备份。</p></div><button class="action-secondary cs2-danger" id="uninstallCs2Package" type="button">卸载插件…</button><p id="cs2UninstallResult" role="status" hidden></p></div></div><a class="detail-inline-note" href="${escapeHtml(feature.source)}" target="_blank" rel="noreferrer">官方源码与发布说明 · ed0ard/CS2-Bot-Improver v${escapeHtml(feature.version)}</a>`;
+    actions.innerHTML = `<p class="cs2-download-note">安装包来自官方 v${escapeHtml(feature.version)} Release，下载后会校验完整性。将预览文件变更，按你的设置保留备份，不批量清理其他插件。</p><button class="action-secondary" id="downloadCs2Package" type="button">${actionSvg('open')}${feature.quarkUrl ? '打开夸克资源包' : '打开官方 Release 下载页'}</button><button class="action-secondary" id="netdiskCs2Package" type="button"${feature.quarkUrl ? '' : ' hidden'}>${actionSvg('open')}用网盘工具获取下载地址</button><div class="cs2-install-controls"><label>CS2 游戏目录<input id="cs2Directory" type="text" readonly placeholder="自动识别或选择 CS2 安装目录" /></label><button class="action-secondary" id="chooseCs2Directory" type="button">选择目录</button><label>官方 ZIP 文件（可选）<input id="cs2Archive" type="text" readonly placeholder="留空时自动从官方 Release 下载" /></label><button class="action-secondary" id="chooseCs2Archive" type="button">选择 ZIP</button><p class="cs2-download-note" id="cs2ArchiveHint" role="status">选择后会自动记住，下次无需重复查找。</p><button class="action-primary" id="installCs2Package" type="button">${actionSvg('check')}一键安装并打开 Panel</button><button class="action-secondary" id="openCs2Panel" type="button">打开 Panel</button><div class="cs2-uninstall-section"><div><strong>卸下人机增强</strong><p>按官方清单移除插件文件，保留其他内容。卸载前可预览范围，备份按你的设置处理。</p></div><button class="action-secondary cs2-danger" id="uninstallCs2Package" type="button">卸载插件…</button><p id="cs2UninstallResult" role="status" hidden></p></div></div><a class="detail-inline-note" href="${escapeHtml(feature.source)}" target="_blank" rel="noreferrer">官方源码与发布说明 · ed0ard/CS2-Bot-Improver v${escapeHtml(feature.version)}</a>`;
   } else if (feature.id === 'cs2-inventory') {
     actions.innerHTML = inventoryMarkup(feature);
     bindInventoryControls($('#detailActions'));
   } else if (feature.id === 'cs2-map-rotation') {
-    actions.innerHTML = `<div class="cs2-install-controls map-rotation-controls"><label>CS2 游戏目录<input id="mapRotationDirectory" type="text" readonly placeholder="自动识别或选择 CS2 安装目录" /></label><button class="action-secondary" id="chooseMapRotationDirectory" type="button">选择目录</button><label class="map-rotation-toggle"><input id="mapRotationEnabled" type="checkbox" />默认启用自动轮换</label><p class="cs2-download-note" id="mapRotationStatus" role="status">默认值会保存到本机，并在安装时写入插件配置。</p><p class="cs2-download-note map-rotation-runtime-status" id="mapRotationRuntimeStatus" role="status" hidden></p><button class="action-secondary" id="mapRotationRuntimeDownload" type="button" hidden>获取 CS2 共享运行库</button><section class="map-rotation-pool" aria-labelledby="mapRotationPoolTitle"><div class="map-rotation-pool-heading"><h3 id="mapRotationPoolTitle">模式与地图轮换顺序</h3><span id="mapRotationPoolCount"></span></div><p class="map-rotation-pool-help">每一项都是明确的模式与地图组合。勾选加入轮换，拖动或用上／下按钮调整先后；换图时插件会先设置目标模式，再加载目标地图。</p><p class="map-rotation-pool-help">选择想玩的模式与地图，并按顺序加入轮换；冲锋模式使用游戏提供的地图组。同一张地图支持多种模式时，可以分别加入轮换。</p><div id="mapRotationMapList" class="map-rotation-editor"><ol class="map-rotation-map-list" id="mapRotationActiveList" aria-label="模式与地图轮换顺序"></ol><section class="map-rotation-available" aria-labelledby="mapRotationAvailableTitle"><div class="map-rotation-available-heading"><h4 id="mapRotationAvailableTitle">可加入的模式与地图</h4><span id="mapRotationAvailableCount"></span></div><label class="map-rotation-filter">游戏模式<select id="mapRotationModeFilter"><option value="all">全部模式</option><option value="competitive">竞技</option><option value="casual">休闲</option><option value="wingman">搭档</option><option value="rush">冲锋</option><option value="deathmatch">死亡竞赛</option><option value="armsrace">军备竞赛</option><option value="retakes">回防</option></select></label><ul id="mapRotationAvailableList" class="map-rotation-available-list"></ul></section></div><p id="mapRotationPoolStatus" class="map-rotation-pool-status" role="status" aria-live="polite"></p></section><button class="action-primary" id="installMapRotation" type="button">安装地图轮换</button><button class="action-secondary cs2-danger" id="uninstallMapRotation" type="button">卸载插件…</button><section class="cs2-download-note map-rotation-command-note" aria-labelledby="mapRotationCommandsTitle"><h3 id="mapRotationCommandsTitle">游戏内命令</h3><p><code>lbtv_map_status</code> 查看当前玩法、轮换状态与下一项。<code>lbtv_map_maps</code> 查看完整的模式与地图顺序。</p><p>房主、服务器控制台或有权限的管理员可用 <code>lbtv_map_rotation 0</code> 暂停轮换，<code>lbtv_map_rotation 1</code> 恢复轮换。<code>lbtv_map_reload</code> 重新读取配置。</p><p><code>lbtv_map_next</code> 立即切到下一项，并同时切换玩法。<code>lbtv_map_set_next &lt;模式&gt; &lt;地图ID或中文名&gt;</code> 临时指定目标；用 <code>lbtv_map_set_next clear</code> 清除指定。</p><p>休闲、回防和冲锋按先得 8 分或模式回合上限判定，搭档按先得 9 分结束；竞技按比分、平局与加时判定。死亡竞赛与军备竞赛监听比赛胜利面板及游戏结束事件。</p></section></div><a class="detail-inline-note" href="${escapeHtml(feature.source)}" target="_blank" rel="noreferrer">源码与 GPL-3.0 许可 · LBTV MapRotation</a>`;
+    actions.innerHTML = `<div class="cs2-install-controls map-rotation-controls"><label>CS2 游戏目录<input id="mapRotationDirectory" type="text" readonly placeholder="自动识别或选择 CS2 安装目录" /></label><button class="action-secondary" id="chooseMapRotationDirectory" type="button">选择目录</button><label class="map-rotation-toggle"><input id="mapRotationEnabled" type="checkbox" />默认启用赛后选图</label>
+      <section class="map-strategy" aria-label="赛后选图模式">
+        <label>选图模式<select id="mapRotationStrategy" aria-describedby="mapStrategyHelp">
+          <option value="rotation">顺序轮换</option><option value="banpick">Ban/Pick · 玩家投票</option>
+        </select></label>
+        <p id="mapStrategyHelp" aria-live="polite"></p>
+      </section><p class="cs2-download-note" id="mapRotationStatus" role="status">默认值会保存到本机，并在安装时写入插件配置。</p><p class="cs2-download-note map-rotation-runtime-status" id="mapRotationRuntimeStatus" role="status" hidden></p><section class="map-rotation-pool" aria-labelledby="mapRotationPoolTitle"><div class="map-rotation-pool-heading"><h3 id="mapRotationPoolTitle">地图池与候选顺序</h3><span id="mapRotationPoolCount"></span></div><p class="map-rotation-pool-help">勾选加入地图池，拖动或用上／下按钮排序。顺序轮换按列表循环，投票模式从下一项开始提取候选。</p><p class="map-rotation-pool-help">同图不同玩法可以分别入池。Ban/Pick 跳过当前地图，同名地图仅保留最先遇到的玩法。</p><div id="mapRotationMapList" class="map-rotation-editor"><ol class="map-rotation-map-list" id="mapRotationActiveList" aria-label="地图池与候选顺序"></ol><section class="map-rotation-available" aria-labelledby="mapRotationAvailableTitle"><div class="map-rotation-available-heading"><h4 id="mapRotationAvailableTitle">可加入的模式与地图</h4><span id="mapRotationAvailableCount"></span></div><label class="map-rotation-filter">游戏模式<select id="mapRotationModeFilter"><option value="all">全部模式</option><option value="competitive">竞技</option><option value="casual">休闲</option><option value="wingman">搭档</option><option value="rush">冲锋</option><option value="deathmatch">死亡竞赛</option><option value="armsrace">军备竞赛</option><option value="retakes">回防</option></select></label><ul id="mapRotationAvailableList" class="map-rotation-available-list"></ul></section></div><p id="mapRotationPoolStatus" class="map-rotation-pool-status" role="status" aria-live="polite"></p></section><button class="action-primary" id="installMapRotation" type="button">安装选图工坊</button><button class="action-secondary cs2-danger" id="uninstallMapRotation" type="button">卸载插件…</button><section class="cs2-download-note map-rotation-command-note" aria-labelledby="mapRotationCommandsTitle"><h3 id="mapRotationCommandsTitle">游戏内命令</h3>
+      <p>房主或管理员：<code>lbtv_map_mode banpick</code> 启用投票，<code>lbtv_map_mode rotation</code> 启用顺序轮换。仅当前会话有效，请在结算前切换。</p>
+      <p>所有真人玩家：在聊天栏输入 <code>!bp 2</code> 或控制台输入 <code>lbtv_map_vote 2</code> 投给 2 号。每阶段一票，可改票。平票按候选顺序，无人禁图则全部保留，无人选图取首个可用项。</p><p><code>lbtv_map_status</code> 查看当前玩法、轮换状态与下一项。<code>lbtv_map_maps</code> 查看完整的模式与地图顺序。</p><p>房主、服务器控制台或有权限的管理员可用 <code>lbtv_map_rotation 0</code> 暂停并取消当前选图，<code>lbtv_map_rotation 1</code> 恢复选图。<code>lbtv_map_reload</code> 重新读取配置。</p><p><code>lbtv_map_next</code> 立即切到下一项，并同时切换玩法。<code>lbtv_map_set_next &lt;模式&gt; &lt;地图ID或中文名&gt;</code> 临时指定目标（本次跳过投票）；用 <code>lbtv_map_set_next clear</code> 清除指定。</p><p>休闲、回防和冲锋按先得 8 分或模式回合上限判定，搭档按先得 9 分结束；竞技按比分、平局与加时判定。死亡竞赛与军备竞赛监听比赛胜利面板及游戏结束事件。</p></section></div><a class="detail-inline-note" href="${escapeHtml(feature.source)}" target="_blank" rel="noreferrer">上游源码与 GPL-3.0 许可 · LBTV MapRotation</a>`;
     const runtimeRefreshButton = document.createElement('button');
     runtimeRefreshButton.id = 'mapRotationRuntimeRefresh';
     runtimeRefreshButton.className = 'action-secondary';
     runtimeRefreshButton.type = 'button';
     runtimeRefreshButton.textContent = '重新检测运行库';
-    actions.querySelector('#mapRotationRuntimeDownload').after(runtimeRefreshButton);
-    bindMapRotationControls(actions, { status, feature });
+    actions.querySelector('#mapRotationRuntimeStatus').after(runtimeRefreshButton);
+    bindMapRotationControls(actions, { status, feature, detailState: $('#detailState') });
   } else if (feature.id === 'xcmusic') {
     actions.innerHTML = xcMusicMarkup();
     bindXCMusicControls(actions, { desktop, choose: cs2InstallChoice, toast, onCelebrate: celebrateMilestone, onStatus: async result => {
@@ -635,7 +694,7 @@ function renderDetail(feature) {
       updateCs2PluginStatuses(result);
       result.demo ? state.installed.add('cs2-demo') : state.installed.delete('cs2-demo');
       status.textContent = result.demo ? '已安装' : '可安装'; status.classList.toggle('is-installed', Boolean(result.demo));
-      $('#detailState').textContent = status.textContent;  await desktop.saveState({ installedFeatures: [...state.installed] });
+      $('#detailState').textContent = status.textContent; showHealth($,result,'demo','demoInstall','demoUninstall'); await desktop.saveState({ installedFeatures: [...state.installed] });
     } });
   } else if (feature.id === 'black-myth-wukong') {
     actions.innerHTML = wukongMarkup();
@@ -668,8 +727,10 @@ function renderDetail(feature) {
   $('#downloadCs2Package')?.addEventListener('click', () => requestLink(feature.quarkUrl || feature.source).catch((cause) => toast(cause?.message || '资源页面暂时无法打开。', 'error')));
   $('#cs2QuarkCommentLink')?.addEventListener('click', (event) => { if (!feature.quarkUrl) return; event.preventDefault(); requestLink(feature.quarkUrl).catch((cause) => toast(cause?.message || '夸克分享页暂时无法打开。', 'error')); });
   $('#netdiskCs2Package')?.addEventListener('click', () => { if (!feature.quarkUrl) return; showNetdiskTool(); $('#netdiskInput').value = feature.quarkUrl; void resolveNetdisk(); });
+  const gameField = actions.querySelector('#cs2Directory,#inventoryDirectory,#demoDirectory,#mapRotationDirectory');
+  if (gameField) { mountEnvironment(gameField); mountBackupCard(actions,gameField); polishPlugin(actions,feature,gameField); }
   const directoryInput = $('#cs2Directory');
-  $('#chooseCs2Directory')?.addEventListener('click', async () => { if (directoryInput) directoryInput.dataset.chosen = 'true'; const value = await desktop.chooseCs2Directory().catch((cause) => { toast(cause?.message || '无法选择游戏目录。', 'error'); return null; }); if (value && directoryInput?.isConnected) { selectedCs2Directory = value; directoryInput.value = value; } });
+  $('#chooseCs2Directory')?.addEventListener('click', async () => { if (directoryInput) directoryInput.dataset.chosen = 'true'; const value = await desktop.chooseCs2Directory().catch((cause) => { toast(cause?.message || '无法选择游戏目录。', 'error'); return null; }); if (value && directoryInput?.isConnected) { selectedCs2Directory = value; directoryInput.value = value; await refreshBots(); } });
   $('#chooseCs2Archive')?.addEventListener('click', async () => { const value = await desktop.chooseCs2Archive().catch((cause) => { toast(cause?.message || '无法选择 ZIP 文件。', 'error'); return null; }); if (value && $('#cs2Archive')) { $('#cs2Archive').value = value; $('#cs2Archive').dataset.chosen = 'true'; $('#cs2ArchiveHint').textContent = '已记住这个 ZIP，下次会自动选好。'; } });
   const archiveInput = $('#cs2Archive');
   void desktop.getCs2Archive?.().then((saved) => {
@@ -677,36 +738,42 @@ function renderDetail(feature) {
     archiveInput.value = saved?.path || '';
     $('#cs2ArchiveHint').textContent = saved?.path ? (saved.available ? '已自动选好上次的 ZIP。' : '上次的 ZIP 已移动或删除，请重新选择。') : '选择后会自动记住，下次无需重复查找。';
   }).catch(() => {});
-  void desktop.findCs2Directory?.().then(async value => {
-    if (feature.id !== 'cs2-bots' || !value || !directoryInput?.isConnected || directoryInput.dataset.chosen || directoryInput.value) return;
-    selectedCs2Directory = value; directoryInput.value = value;
-    const current = await desktop.getCs2Status(value);
-    if (!$('#cs2Directory')) return;
-    updateCs2PluginStatuses(current);
-    const botsLabel = current.botsNeedsUpdate ? '请更新' : current.bots ? '已安装' : '可安装';
-    $('#detailStatus').textContent = botsLabel;
-    $('#detailStatus').classList.toggle('is-installed', Boolean(current.bots) && !current.botsNeedsUpdate);
-    $('#detailStatus').classList.toggle('is-update', Boolean(current.botsNeedsUpdate));
-    $('#detailState').textContent = botsLabel;
-
-    await desktop.saveState({ installedFeatures: [...state.installed] });
-  }).catch(() => {});
+  let scanNumber=0;
+  const refreshBots = async () => {
+    const directory=directoryInput?.value;
+    if(!directory)return;
+    const ticket=++scanNumber;
+    try {
+      const current=await desktop.getCs2Status(directory);
+      if(ticket!==scanNumber||directoryInput.value!==directory||!directoryInput.isConnected)return;
+      updateCs2PluginStatuses(current);
+      const badge=$('#detailStatus');
+      badge.textContent=current.botsNeedsUpdate?'请更新':current.bots?(current.loaderEnabled===false?'已安装 · 入口关闭':'已安装'):'未安装';
+      badge.classList.toggle('is-installed',Boolean(current.bots)&&!current.botsNeedsUpdate);
+      badge.classList.toggle('is-update',Boolean(current.botsNeedsUpdate));
+      $('#detailState').textContent=badge.textContent;
+      showHealth($,current,'bots','installCs2Package','uninstallCs2Package');
+      await desktop.saveState({installedFeatures:[...state.installed]});
+    } catch(e) { if(ticket===scanNumber)toast('状态检测失败：'+e.message,'warning'); }
+  };
+  $('#botsRefresh')?.addEventListener('click',refreshBots);
+  if(directoryInput) void desktop.findCs2Directory?.().then(value=>{
+    if(!directoryInput.isConnected||directoryInput.dataset.chosen)return;
+    if(value&&!directoryInput.value)directoryInput.value=selectedCs2Directory=value;
+    return refreshBots();
+  }).catch(e=>toast(e.message,'warning'));
   $('#installCs2Package')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;
     if (!$('#cs2Directory').value) { toast('先选择 CS2 游戏目录。', 'warning'); return; }
     button.disabled = true;
     const originalLabel = button.innerHTML;
-    button.textContent = $('#cs2Archive').value ? '正在校验并安装…' : '正在获取官方插件并安装…';
+    button.textContent = $('#cs2Archive').value ? '正在准备安装清单…' : '正在获取并校验官方插件…';
     try {
-      const cleanOtherPlugins = await cs2InstallChoice('清理其他 CS2 插件？', '将清理其他插件，保留CS2人机工坊的饰品工坊、Demo 重玩与共享运行库。选择“否”会取消安装。请先关闭 CS2 和 Panel。', [{ label: '否，取消安装', value: false }, { label: '是，继续安装', value: true, primary: true }]);
-      if (!cleanOtherPlugins) { toast('安装已取消，游戏目录没有更改。'); return; }
-      const keepBackup = await cs2InstallChoice('保留文件备份？', '备份会保存在 CS2 游戏目录下的原有备份文件夹。', [{ label: '取消安装', value: null }, { label: '不保留备份', value: false }, { label: '保留备份', value: true, primary: true }]);
-      if (keepBackup === null) { toast('安装已取消，游戏目录没有更改。'); return; }
-      const result = await desktop.installCs2BotImprover($('#cs2Directory').value, $('#cs2Archive').value, { cleanOtherPlugins, keepBackup });
+      const result = await installWithPreferences(directoryInput,keepBackup=>desktop.installCs2BotImprover(directoryInput.value, $('#cs2Archive').value, { preview: true, keepBackup }));
       if (result?.cancelled) { toast('安装已取消，游戏目录没有更改。'); return; } selectedCs2Directory = result.directory || $('#cs2Directory').value; $('#cs2Directory').value = selectedCs2Directory; updateCs2PluginStatuses(await desktop.getCs2Status(selectedCs2Directory)); await desktop.saveState({ installedFeatures: [...state.installed] }); $('#detailStatus').textContent = featureStatusLabel(feature); $('#detailStatus').classList.toggle('is-installed', !state.updateAvailable.has(feature.id)); $('#detailStatus').classList.toggle('is-update', state.updateAvailable.has(feature.id)); $('#detailState').textContent = $('#detailStatus').textContent; celebrateMilestone('cs2-installed'); const backup = result?.backup ? `备份位置：${result.backup}` : ''; toast(result?.panelOpened ? `插件已安装并打开 Panel。${backup}` : `插件已安装，但 Panel 未能启动。${backup}`, result?.panelOpened ? 'success' : 'warning', 5500); if (result?.cleanupPending?.length) setTimeout(() => toast('插件已安装。部分临时文件仍被系统占用，稍后可清理。', 'warning', 6000), 5600);
     }
     catch (cause) { toast(cause?.message || '安装未完成，请检查官方 ZIP 和游戏目录。', 'error', 5000); }
-    finally { button.disabled = false; button.innerHTML = originalLabel; }
+    finally { button.innerHTML = originalLabel; await refreshBots(); button.disabled = false; }
   });
   $('#openCs2Panel')?.addEventListener('click', () => { const directory = $('#cs2Directory').value; if (!directory) { toast('请先选择 CS2 游戏目录。', 'warning'); return; } desktop.openCs2Panel(directory).catch((cause) => toast(cause?.message || '未找到 Panel，请先完成安装。', 'error')); });
   $('#uninstallCs2Package')?.addEventListener('click', async (event) => {
@@ -715,40 +782,40 @@ function renderDetail(feature) {
     const button = event.currentTarget;
     button.disabled = true;
     try {
-      const keepConfig = await cs2InstallChoice('保留人机配置？', '保留配置方便以后重新安装；选择一并移除时，配置会随插件移入恢复备份。玩家自己添加且不在官方清单中的文件始终保留。', [{ label: '取消卸载', value: null }, { label: '一并移除配置', value: false }, { label: '保留配置', value: true, primary: true }]);
-      if (keepConfig === null) return;
-      const removeShared = await cs2InstallChoice('如何处理共享运行库？', 'CounterStrikeSharp 和 Metamod 可能被其他插件使用。饰品工坊或 Demo 重玩仍在时会自动保留共享运行库；其余情况建议保留。', [{ label: '取消卸载', value: null }, { label: '一并移除运行库', value: true }, { label: '保留运行库', value: false, primary: true }]);
-      if (removeShared === null) return;
-      button.textContent = '正在扫描文件…';
-      const plan = await desktop.inspectCs2Uninstall(directory, removeShared, keepConfig);
-      if (!plan.files.length && !plan.restoreFiles.length && !plan.editGameinfo) { toast('没有找到可卸载的人机增强插件文件。'); return; }
-      const detail = `游戏目录：${directory}\n\n将移除 ${plan.files.length} 个官方清单文件，其中 ${plan.changed} 个内容已改变。恢复 ${plan.restoreFiles.length} 个安装前的游戏文件。保留 ${plan.retainedShared} 个共享文件、${plan.retainedConfig} 个配置文件。${plan.editGameinfo ? '同时移除对应的 gameinfo.gi 加载入口，保留其他游戏设置。' : ''}\n移除文件和被替换的插件版本都会保存在游戏目录下的恢复备份。请先关闭 CS2 和 Panel。`;
-      const confirmed = await cs2InstallChoice('确认卸载人机增强？', detail, [{ label: '取消卸载', value: false }, { label: '确认卸载', value: true, danger: true }]);
-      if (!confirmed) return;
-      button.textContent = '正在卸载并保存备份…';
-      const result = await desktop.uninstallCs2BotImprover(directory, { removeShared, keepConfig, confirmed: true, fingerprint: plan.fingerprint });
-      if (result.cancelled) return;
+      const result = await removePlugin(directoryInput,'bots',desktop);
+      if (!result) return;
       state.installed.delete('cs2-bots');
       $('#detailStatus').textContent = '已卸载'; $('#detailStatus').classList.remove('is-installed'); $('#detailState').textContent = '已卸载';
 
-      const message = `已移除 ${result.removed} 个插件文件，并恢复 ${result.restored || 0} 个安装前的游戏文件。${result.backup ? `恢复备份：${result.backup}` : ''}${result.restored ? '' : ' 旧版安装可能没有保存这些文件的原件，如游戏文件异常可在 Steam 中验证完整性。'}`;
+      const message = `已移除 ${result.removed} 个插件文件，并恢复 ${result.restored || 0} 个安装前的游戏文件。${backupResult(result)}${result.restored ? '' : ' 旧版安装可能没有保存这些文件的原件，如游戏文件异常可在 Steam 中验证完整性。'}`;
       const status = $('#cs2UninstallResult'); if (status) { status.hidden = false; status.textContent = message; }
-      toast('人机增强已卸载，恢复备份已保留。', 'success', 5000);
+      toast('人机增强已卸载。'+backupResult(result), result.cleanupPending?.length?'warning':'success', 5000);
       await desktop.saveState({ installedFeatures: [...state.installed] }).catch(() => toast('卸载已完成，界面状态暂未保存。', 'warning'));
     } catch (cause) { toast(cause?.message || '卸载未完成，请检查游戏目录。', 'error', 7000); }
-    finally { button.disabled = false; button.textContent = '卸载插件…'; }
+    finally { await refreshBots(); button.disabled = false; }
   });
   $('#previewInstallButton')?.addEventListener('click', () => startPreview(feature));
 }
 
-function bindMapRotationControls(surface, { status, feature }) {
+function bindMapRotationControls(surface, { status, feature, detailState }) {
   const field = surface.querySelector('#mapRotationDirectory');
   const note = surface.querySelector('#mapRotationStatus');
   const runtimeNote = surface.querySelector('#mapRotationRuntimeStatus');
   const install = surface.querySelector('#installMapRotation');
-  const runtimeDownload = surface.querySelector('#mapRotationRuntimeDownload');
+
   const runtimeRefresh = surface.querySelector('#mapRotationRuntimeRefresh');
   const toggle = surface.querySelector('#mapRotationEnabled');
+  const strategy = surface.querySelector('#mapRotationStrategy');
+  const help = surface.querySelector('#mapStrategyHelp');
+  strategy.value = state.preferences.mapRotationStrategy || 'rotation';
+  const describeStrategy = () => {
+    const unique = new Set(selectedMaps.map(id => id.split('|')[1])).size;
+    help.textContent = strategy.value === 'banpick'
+      ? '最多 4 张候选 · 禁图 12 秒 → 选图 12 秒 → 换图倒计时 15 秒。聊天输入 !bp 编号。' +
+        (unique < 4 ? ' 当前仅 ' + unique + ' 张不同地图，建议至少加入 4 张。' : '') +
+        ' 仅 2 张候选时直接选图，不足 2 张时按顺序轮换。'
+      : '按下方列表依次切换玩法和地图。比赛结束后提示下一项，倒计时 15 秒后换图。';
+  };
   const uninstall = surface.querySelector('#uninstallMapRotation');
   const mapList = surface.querySelector('#mapRotationMapList');
   const activeMapList = surface.querySelector('#mapRotationActiveList');
@@ -773,6 +840,8 @@ function bindMapRotationControls(surface, { status, feature }) {
     mapDragListeners.abort();
   }, { once: true });
   const renderMaps = () => {
+    describeStrategy();
+    strategy.disabled = toggle.disabled = mapSaving;
     const selected = new Set(selectedMaps);
     activeMapList.innerHTML = selectedMaps.map((id, index) => {
       const [mode, mapId] = id.split('|');
@@ -781,11 +850,11 @@ function bindMapRotationControls(surface, { status, feature }) {
       const nextMap = mapRotationMaps.find(item => item.id === nextMapId);
       const label = mapRotationModeNames[mode] + ' · ' + map.name;
       const nextLabel = mapRotationModeNames[nextMode] + ' · ' + nextMap.name;
-      return '<li class="map-rotation-map-row" data-map-id="' + id + '" data-selected="true"><span class="map-rotation-order">' + String(index + 1).padStart(2, '0') + '</span><button class="map-rotation-drag-handle" type="button" aria-label="长按拖动' + escapeHtml(label) + '调整顺序" title="按住拖动调整顺序"' + (mapSaving ? ' disabled' : '') + '><svg viewBox="0 0 16 20" aria-hidden="true"><circle cx="5" cy="4" r="1.2"/><circle cx="11" cy="4" r="1.2"/><circle cx="5" cy="10" r="1.2"/><circle cx="11" cy="10" r="1.2"/><circle cx="5" cy="16" r="1.2"/><circle cx="11" cy="16" r="1.2"/></svg></button><input type="checkbox" data-map-select="' + id + '" aria-label="从轮换中移除' + escapeHtml(label) + '" checked' + (mapSaving ? ' disabled' : '') + ' /><span class="map-rotation-map-name"><strong>' + escapeHtml(label) + '</strong><code>' + mapId + '</code></span><span class="map-rotation-next"><small>下一项</small><strong>' + escapeHtml(nextLabel) + '</strong></span><button type="button" class="map-rotation-move" data-map-move="up" aria-label="将' + escapeHtml(label) + '上移" title="上移"' + (index === 0 || mapSaving ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button><button type="button" class="map-rotation-move" data-map-move="down" aria-label="将' + escapeHtml(label) + '下移" title="下移"' + (index === selectedMaps.length - 1 || mapSaving ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button></li>';
+      return '<li class="map-rotation-map-row" data-map-id="' + id + '" data-selected="true"><span class="map-rotation-order">' + String(index + 1).padStart(2, '0') + '</span><button class="map-rotation-drag-handle" type="button" aria-label="长按拖动' + escapeHtml(label) + '调整顺序" title="按住拖动调整顺序"' + (mapSaving ? ' disabled' : '') + '><svg viewBox="0 0 16 20" aria-hidden="true"><circle cx="5" cy="4" r="1.2"/><circle cx="11" cy="4" r="1.2"/><circle cx="5" cy="10" r="1.2"/><circle cx="11" cy="10" r="1.2"/><circle cx="5" cy="16" r="1.2"/><circle cx="11" cy="16" r="1.2"/></svg></button><input type="checkbox" data-map-select="' + id + '" aria-label="从地图池移除' + escapeHtml(label) + '" checked' + (mapSaving ? ' disabled' : '') + ' /><span class="map-rotation-map-name"><strong>' + escapeHtml(label) + '</strong><code>' + mapId + '</code></span><span class="map-rotation-next"><small>下一项</small><strong>' + escapeHtml(nextLabel) + '</strong></span><button type="button" class="map-rotation-move" data-map-move="up" aria-label="将' + escapeHtml(label) + '上移" title="上移"' + (index === 0 || mapSaving ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button><button type="button" class="map-rotation-move" data-map-move="down" aria-label="将' + escapeHtml(label) + '下移" title="下移"' + (index === selectedMaps.length - 1 || mapSaving ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button></li>';
     }).join('');
     const availableTargets = mapRotationMaps.flatMap(map => map.modes.map(mode => ({ id: `${mode}|${map.id}`, mode, map }))).filter(target => !selected.has(target.id));
     const visibleTargets = modeFilter.value === 'all' ? availableTargets : availableTargets.filter(target => target.mode === modeFilter.value);
-    availableMapList.innerHTML = visibleTargets.map(target => '<li class="map-rotation-available-row" data-map-id="' + target.id + '" data-selected="false"><input type="checkbox" data-map-select="' + target.id + '" aria-label="加入' + escapeHtml(mapRotationModeNames[target.mode] + ' ' + target.map.name) + '"' + (mapSaving ? ' disabled' : '') + ' /><span><strong>' + escapeHtml(mapRotationModeNames[target.mode] + ' · ' + target.map.name) + '</strong><code>' + target.map.id + '</code></span></li>').join('') || '<li class="map-rotation-no-maps">此模式的地图都已加入轮换。</li>';
+    availableMapList.innerHTML = visibleTargets.map(target => '<li class="map-rotation-available-row" data-map-id="' + target.id + '" data-selected="false"><input type="checkbox" data-map-select="' + target.id + '" aria-label="加入' + escapeHtml(mapRotationModeNames[target.mode] + ' ' + target.map.name) + '"' + (mapSaving ? ' disabled' : '') + ' /><span><strong>' + escapeHtml(mapRotationModeNames[target.mode] + ' · ' + target.map.name) + '</strong><code>' + target.map.id + '</code></span></li>').join('') || '<li class="map-rotation-no-maps">此模式的地图都已加入地图池。</li>';
     mapCount.textContent = '已加入 ' + selectedMaps.length + ' 项';
     availableCount.textContent = modeFilter.value === 'all'
       ? (visibleTargets.length ? visibleTargets.length + ' 项' : '无')
@@ -821,7 +890,7 @@ function bindMapRotationControls(surface, { status, feature }) {
     mapsTouched = true;
     renderMaps();
     try {
-      if (state.installed.has(feature.id) && field.value) await desktop.setMapRotationEnabled(field.value, toggle.checked, selectedMaps);
+      if (state.installed.has(feature.id) && field.value) await desktop.setMapRotationEnabled(field.value, toggle.checked, selectedMaps, strategy.value);
       await desktop.saveState({ mapRotationMaps: selectedMaps });
       state.preferences.mapRotationMaps = [...selectedMaps];
       mapPoolStatus.textContent = state.installed.has(feature.id) ? '地图池已保存。已加载的服务器执行 lbtv_map_reload 立即应用，否则在插件下次加载时生效。' : '地图池已保存到本机，将用于下次安装。';
@@ -840,34 +909,50 @@ function bindMapRotationControls(surface, { status, feature }) {
       desktop.getCs2Status(directory),
       desktop.getMapRotationRuntimeStatus(directory).catch(() => ({ compatible: false })),
     ]);
-    if (!field?.isConnected) return;
+    if (!field?.isConnected || directory!==field.value) return;
     runtimeReady = runtime.compatible === true;
     if (toggle.dataset.touched !== 'true') toggle.checked = result.mapRotation ? result.mapRotationEnabled === true : state.preferences.mapRotationDefaultEnabled === true;
+    if (!strategy.dataset.touched && result.mapRotation) {
+      strategy.value = result.mapRotationStrategy || 'rotation';
+      state.preferences.mapRotationStrategy = strategy.value;
+      describeStrategy();
+    }
     if (!mapsTouched && result.mapRotation && Array.isArray(result.mapRotationMaps)) {
       selectedMaps = result.mapRotationMaps;
       state.preferences.mapRotationMaps = [...selectedMaps];
       renderMaps();
     }
     install.hidden = Boolean(result.mapRotation) && !result.mapRotationNeedsUpdate;
-    install.textContent = result.mapRotationNeedsUpdate ? '更新地图轮换' : '安装地图轮换';
-    install.disabled = (!result.mapRotation || result.mapRotationNeedsUpdate) && !runtimeReady;
-    runtimeDownload.hidden = Boolean(result.mapRotation) || runtimeReady;
-    runtimeRefresh.hidden = Boolean(result.mapRotation) || runtimeReady;
-    runtimeNote.hidden = Boolean(result.mapRotation) || runtimeReady;
-    runtimeNote.textContent = runtimeReady ? '' : '缺少或未通过校验的 CounterStrikeSharp / Metamod 共享运行库。请先安装饰品工坊或 Demo 重玩运行库，再安装地图轮换。';
+    install.textContent = result.mapRotationNeedsUpdate ? '更新选图工坊' : '安装选图工坊';
+    install.disabled = false;
+
+    runtimeRefresh.hidden = false; runtimeRefresh.textContent='重新检测';
+    runtimeNote.hidden = runtimeReady;
+    runtimeNote.textContent = runtimeReady ? '' : '安装时将自动补齐内置共享运行库，无需另行下载。';
     uninstall.hidden = !result.mapRotation;
     note.textContent = !result.mapRotation && !runtimeReady
-      ? '未检测到完整的 CounterStrikeSharp / Metamod 共享运行库。请先安装运行库，再安装地图轮换。'
+      ? '可以先设置地图池和顺序，安装时会使用已保存的设置。'
       : result.mapRotation
       ? (toggle.checked ? '默认状态为启用，配置在插件下次加载时生效。当前对局可用控制台命令临时切换。' : '默认状态为关闭，配置在插件下次加载时生效。当前对局可用控制台命令临时切换。')
       : '当前默认状态：' + (toggle.checked ? '启用' : '关闭') + '。修改后保存到本机，并用于下次安装配置。';
-    status.textContent = result.mapRotationNeedsUpdate ? '请更新' : result.mapRotation ? '已安装' : '可安装';
+    status.textContent = !runtimeReady ? (result.mapRotation ? '已安装 · 缺少运行库' : '需安装运行库') : result.mapRotationNeedsUpdate ? '请更新' : result.mapRotation ? '已安装' : '可安装';
     status.classList.toggle('is-installed', Boolean(result.mapRotation) && !result.mapRotationNeedsUpdate);
     status.classList.toggle('is-update', Boolean(result.mapRotationNeedsUpdate));
-    $('#detailState').textContent = status.textContent;
+    if(result.health?.mapRotation.repair || (result.mapRotation && !runtimeReady)){
+      status.textContent=result.health.mapRotation.repair?result.health.mapRotation.status:'共享运行库需更新';
+      status.classList.remove('is-installed');
+      uninstall.hidden=false;
+      uninstall.textContent='清理残留';
+      install.hidden=false;install.textContent='修复安装';install.disabled=false;
+    } else {
+      uninstall.textContent='卸载选图工坊';
+      if(!result.mapRotation)status.textContent='未安装';
+    }
+    detailState.textContent = status.textContent;
     updateCs2PluginStatuses(result);
     const stateUpdate = { installedFeatures: [...state.installed] };
     if (result.mapRotation && Array.isArray(result.mapRotationMaps)) {
+      stateUpdate.mapRotationStrategy = strategy.value;
       stateUpdate.mapRotationMaps = selectedMaps;
       stateUpdate.mapRotationDefaultEnabled = result.mapRotationEnabled === true;
       state.preferences.mapRotationDefaultEnabled = result.mapRotationEnabled === true;
@@ -951,13 +1036,10 @@ function bindMapRotationControls(surface, { status, feature }) {
   surface.querySelector('#chooseMapRotationDirectory')?.addEventListener('click', async () => {
     field.dataset.chosen = 'true';
     const value = await desktop.chooseCs2Directory().catch(cause => { toast(cause?.message || '无法选择 CS2 游戏目录。', 'error'); return null; });
-    if (value && field.isConnected) { field.value = value; await refresh(value); }
-  });
-  runtimeDownload?.addEventListener('click', async () => {
-    try {
-      await desktop.downloadResource('cs2-runtime');
-      toast('已打开 CS2 共享运行库夸克页面。下载后先在饰品工坊或 Demo 重玩中安装，再返回地图轮换。', 'success', 7500);
-    } catch (cause) { toast(cause?.message || '无法打开共享运行库页面。', 'error'); }
+    if (value && field.isConnected) {
+      if (field.value !== value) { delete strategy.dataset.touched; delete toggle.dataset.touched; mapsTouched = false; }
+      field.value = value; await refresh(value);
+    }
   });
   runtimeRefresh?.addEventListener('click', async () => {
     runtimeRefresh.disabled = true;
@@ -972,68 +1054,126 @@ function bindMapRotationControls(surface, { status, feature }) {
       const directory = field.value || await desktop.chooseCs2Directory();
       if (!directory) return;
       field.value = directory;
-      const runtime = await desktop.getMapRotationRuntimeStatus(directory);
-      runtimeReady = runtime.compatible === true;
-      if (!runtimeReady) {
-        runtimeDownload.hidden = false;
-        runtimeRefresh.hidden = false;
-        runtimeNote.hidden = false;
-        runtimeNote.textContent = '缺少或未通过校验的 CounterStrikeSharp / Metamod 共享运行库。请先安装饰品工坊或 Demo 重玩运行库，再安装地图轮换。';
-        toast('请先安装 CS2 共享运行库，再安装地图轮换。', 'warning', 6500);
-        return;
-      }
-      const keepBackup = await cs2InstallChoice('保留恢复备份？', '安装只写入地图轮换插件文件。已有玩家配置会保留，覆盖的 DLL 可保存到恢复备份。', [{ label: '取消安装', value: null }, { label: '不保留备份', value: false }, { label: '保留备份', value: true, primary: true }]);
-      if (keepBackup === null) return;
-      await desktop.installMapRotation(directory, keepBackup, toggle.checked, selectedMaps);
-      toast('地图轮换插件已安装。', 'success');
+      const result = await installWithPreferences(field,keepBackup=>desktop.installMapRotation(directory, keepBackup, toggle.checked, selectedMaps, strategy.value));
+      if (result.cancelled) return;
+      toast('选图工坊插件已安装。' + (result.backup?'备份：'+result.backup:result.cleanupPending?.length?'临时文件待清理。':''), 'success');
       await refresh(directory);
-    } catch (cause) { toast(cause?.message || '地图轮换安装失败。', 'error'); }
-    finally { install.disabled = Boolean(state.installed.has(feature.id) === false && runtimeReady === false); }
+    } catch (cause) { toast(cause?.message || '选图工坊安装失败。', 'error'); }
+    finally { install.disabled = false; }
   });
-  toggle?.addEventListener('change', async () => {
+  const saveStrategy = async () => {
     if (mapSaving) return;
+    strategy.dataset.touched = 'true';
+    mapSaving = true;
+    renderMaps();
     toggle.dataset.touched = 'true';
     const previous = state.preferences.mapRotationDefaultEnabled === true;
     const next = toggle.checked;
     toggle.disabled = true;
     try {
       if (state.installed.has(feature.id) && field.value) {
-        const result = await desktop.setMapRotationEnabled(field.value, next, selectedMaps);
+        const result = await desktop.setMapRotationEnabled(field.value, next, selectedMaps, strategy.value);
         note.textContent = result.requiresReload ? '默认状态已保存。已加载的服务器执行 lbtv_map_reload 立即应用，否则在插件下次加载时生效。' : '默认状态已保存。';
       }
-      await desktop.saveState({ mapRotationDefaultEnabled: next, mapRotationMaps: selectedMaps });
+      await desktop.saveState({ mapRotationStrategy: strategy.value, mapRotationDefaultEnabled: next, mapRotationMaps: selectedMaps });
+      state.preferences.mapRotationStrategy = strategy.value;
       state.preferences.mapRotationDefaultEnabled = next;
       if (!state.installed.has(feature.id)) note.textContent = '默认值已保存到本机，安装时会写入插件配置。';
     } catch (cause) {
+      strategy.value = state.preferences.mapRotationStrategy || 'rotation';
       toggle.checked = previous;
-      toast(cause?.message || '无法保存地图轮换默认状态。', 'error');
-    } finally { toggle.disabled = false; }
-  });
+      toast(cause?.message || '无法保存选图工坊默认状态。', 'error');
+    } finally { mapSaving = false; renderMaps(); }
+  };
+  toggle.addEventListener('change', saveStrategy);
+  strategy.addEventListener('change', saveStrategy);
   uninstall?.addEventListener('click', async () => {
     uninstall.disabled = true;
     try {
-      const plan = await desktop.inspectMapRotationUninstall(field.value);
-      if (!plan.files.length) { toast('没有找到可卸载的地图轮换文件。'); return; }
-      const keepBackup = await cs2InstallChoice('保留卸载备份？', '保留时，移除的地图轮换 DLL 会保存到游戏目录下的恢复备份。不保留时，只有卸载成功后才清理备份；配置文件始终保留。', [{ label: '取消卸载', value: null }, { label: '不保留备份', value: false }, { label: '保留备份', value: true, primary: true }]);
-      if (keepBackup === null) return;
-      const backupDescription = keepBackup ? '移除文件会保存到游戏目录下的恢复备份。' : '卸载成功后不保留恢复备份。';
-      const confirmed = await cs2InstallChoice('确认卸载地图轮换？', '将移除 ' + plan.files.length + ' 个插件文件，其中 ' + plan.changed + ' 个文件内容与安装版本不同。保留 ' + plan.retainedConfig + ' 份配置。' + backupDescription + '请先关闭 CS2。', [{ label: '取消卸载', value: false }, { label: '确认卸载', value: true, danger: true }]);
-      if (!confirmed) return;
-      const result = await desktop.uninstallMapRotation(field.value, plan.fingerprint, keepBackup);
+      const result = await removePlugin(field,'map',desktop);
+      if (!result) return;
       state.installed.delete(feature.id);
       status.textContent = '已卸载';
       status.classList.remove('is-installed');
       $('#detailState').textContent = status.textContent;
 
       await desktop.saveState({ installedFeatures: [...state.installed] });
-      note.textContent = '已卸载，玩家配置仍保留。' + (result.backup ? '恢复备份：' + result.backup : result.cleanupPending?.length ? '有临时备份待清理：' + result.cleanupPending.join('、') : '未保留卸载备份。');
       await refresh(field.value);
-    } catch (cause) { toast(cause?.message || '地图轮换卸载失败。', 'error'); }
+      note.textContent = '已卸载，玩家配置仍保留。' + backupResult(result);
+    } catch (cause) { toast(cause?.message || '选图工坊卸载失败。', 'error'); }
     finally { uninstall.disabled = false; }
   });
 }
 
-function cs2InstallChoice(title, message, choices) {
+function environmentDetails(title, lines) {
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = title;
+  const list = document.createElement('pre');
+  list.textContent = lines.join('\n');
+  list.tabIndex = 0;
+  details.append(summary,list);
+  return details;
+}
+
+desktop?.onCs2Review?.(async request => {
+  let approved = false;
+  try { approved = await reviewInstall(request); }
+  finally { desktop.answerCs2Review(request.id, approved === true); }
+});
+
+function mountEnvironment(field) {
+  const box = document.createElement('div');
+  box.className = 'workshop-environment';
+  const text = document.createElement('span');
+  text.textContent = '共享框架 · Metamod 加载插件，CounterStrikeSharp (CSS) 提供运行环境。';
+  const button = document.createElement('button');
+  button.className = 'action-secondary';
+  button.type = 'button';
+  button.textContent = '检查插件环境';
+  box.append(text,button);
+  field.closest('label').before(box);
+  button.addEventListener('click', async () => {
+    const directory = field.value;
+    if (!directory) return toast('请先选择 CS2 游戏目录。','warning');
+    button.disabled = true;
+    button.textContent = '正在校验…';
+    try {
+      const state = await desktop.inspectCs2Environment(directory);
+      if (!field.isConnected || directory !== field.value) return;
+      const body = document.createElement('div');
+      for (const item of state.files) {
+        if(item.health){
+          const h=item.health;
+          body.append(environmentDetails(item.name+' · '+h.status,[...h.missing.map(p=>'缺失或为空：'+p),...h.missingFramework.map(p=>'共享框架缺失：'+p),...h.found.map(p=>'检出：'+p)]));
+        }
+        const status = !item.digest ? '未找到主文件' : item.known ? '清单匹配' : '版本未识别';
+        body.append(environmentDetails(item.name + '  ·  ' + status,
+          [item.file, item.digest && 'SHA-256  ' + item.digest].filter(Boolean)));
+      }
+      if (state.external.length) body.append(environmentDetails('其他插件目录或描述文件 · ' + state.external.length,state.external));
+      body.append(environmentDetails('游戏目录与备份 · ' + state.backups.length,[directory,...state.backups]));
+      const message = (state.compatible ? '共享框架通过工坊校验' : '框架缺失或与工坊清单不符') +
+        '  ·  Metamod 入口' + (state.enabled ? '已开启' : '已关闭') +
+        '\n仅检查磁盘文件和 gameinfo.gi，未验证游戏实际加载。展开查看路径与文件指纹。';
+      const action = state.enabled ? '关闭共享入口' : '开启共享入口';
+      if (!await showPlan(field,'CS2 插件环境',message,[body],state.compatible || state.enabled ? action : null)) return;
+      const warning = state.enabled ? '通过此入口加载的所有插件（含第三方）都将受影响。不会删除插件文件，也不代表游戏已恢复原版。' :
+        '所有配置在该入口下的插件都可能被加载，包括第三方插件。仅用于本机练习或自建服务器。';
+      if (!await showPlan(field,action+'？',warning+'\n请关闭游戏和 Panel。此操作只修改 gameinfo.gi 的加载行，另存修改前的配置以便恢复。\n'+directory,[],'确认修改') || directory!==field.value) return;
+      const result = await desktop.setCs2Loader(directory,!state.enabled,state.digest);
+      if (field.isConnected && field.value === directory) {
+        text.textContent = '共享框架 · Metamod 加载插件，CounterStrikeSharp (CSS) 提供运行环境。';
+        if (field.id === 'cs2Directory') field.closest('.plugin-panel')?.querySelector('#botsRefresh')?.click();
+        if (field.id === 'inventoryDirectory') document.querySelector('#inventoryRefresh')?.click();
+      }
+      toast('已' + action + '。备份：' + result.backup,'success',8000);
+    } catch (cause) { toast(cause.message,'error'); }
+    finally { button.disabled = false; button.textContent = '检查插件环境'; }
+  });
+}
+
+function cs2InstallChoice(title, message, choices, extra) {
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     const overlay = document.createElement('div');
@@ -1055,11 +1195,12 @@ function cs2InstallChoice(title, message, choices) {
       button.addEventListener('click', () => finish(choice.value));
       actions.append(button);
     }
-    dialog.append(heading, copy, actions); overlay.append(dialog); document.body.append(overlay);
+    if (extra) dialog.classList.add('environment-modal');
+    dialog.append(heading, copy, ...(extra ? [extra] : []), actions); overlay.append(dialog); document.body.append(overlay);
     dialog.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.preventDefault(); finish(choices[0].value); }
       if (event.key === 'Tab') {
-        const buttons = [...actions.querySelectorAll('button')];
+        const buttons = [...dialog.querySelectorAll('summary,button,[tabindex="0"]')].filter(node=>node.getClientRects().length);
         if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons.at(-1)?.focus(); }
         else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0]?.focus(); }
       }
@@ -1682,6 +1823,28 @@ function communityWeekKey(date = new Date()) {
   const yearStart = new Date(value.getFullYear(), 0, 1);
   return `${value.getFullYear()}-W${String(Math.ceil((((value - yearStart) / 86400000) + 1) / 7)).padStart(2, '0')}`;
 }
+let startupNoticeScheduled = false;
+async function scheduleStartupNotice() {
+  if (startupNoticeScheduled) return;
+  startupNoticeScheduled = true;
+  let count;
+  try { count = await desktop?.recordWorkshopUse?.(); } catch { /* Optional local reminder. */ }
+  if (!count) return scheduleCommunityPrompt();
+  // Leave the weekly greeting for a later launch instead of stacking prompts.
+  const card = $('#sponsorNotice'), image = $('#sponsorCode'), toggle = $('#sponsorShow');
+  $('#sponsorCount').textContent = String(count);
+  toggle.onclick = () => {
+    if (!image.hasAttribute('src')) image.src = './images/weekly-appreciation.png';
+    image.hidden = !image.hidden;
+    toggle.setAttribute('aria-expanded',String(!image.hidden));
+    toggle.textContent = image.hidden ? '查看赞赏码' : '收起赞赏码';
+    $('#sponsorDismiss').textContent = image.hidden ? '暂不赞助' : '关闭';
+  };
+  $('#sponsorDismiss').onclick = () => { card.hidden = true; };
+  card.onkeydown = event => { if (event.key === 'Escape') card.hidden = true; };
+  if (authScreen.hidden) card.hidden = false;
+}
+
 function scheduleCommunityPrompt() {
   const overlay = $('#communityPromptOverlay');
   if (!overlay || state.preferences.communityPromptWeek === communityWeekKey()) return;
@@ -1750,7 +1913,7 @@ function enterHome(profile) {
   void loadOwnDisplayName();
 
   void runAppUpdateAction('get', 'getAppUpdateState', '暂时无法读取更新状态。');
-  scheduleCommunityPrompt();
+  void scheduleStartupNotice();
 }
 
 async function submitLogin(event) {
@@ -1804,6 +1967,7 @@ async function submitQuickRegister(event) {
 }
 
 function showAuth() {
+  $('#sponsorNotice').hidden = true;
   cancelAuthResume();
   if ($('#allTabsDialog').open) closeAllTabs();
   resetSettingsTab();
@@ -2227,22 +2391,27 @@ function bindInventoryControls(surface) {
   let installing = false, inventoryPresent = false;
   const refresh = async () => {
     if (!field()?.value) { if (status()) status().textContent = '请选择 CS2 游戏目录。'; return; }
-    const result = await desktop.getCs2Status(field().value);
-    if (!status()) return;
-    inventoryPresent = Boolean(result.inventory);
-    status().textContent = '饰品工坊：' + (result.inventoryNeedsUpdate ? '请更新 ' + (result.inventoryVersion || '（版本未知）') : result.inventory ? '已安装 v' + (result.inventoryVersion || expectedVersion) : '未安装') + ' · 人机增强：' + (result.botsNeedsUpdate ? '请更新' : result.bots ? '已安装' : '未安装') + ' · Demo 重玩：' + (result.demo ? '已安装' : '未安装');
-    if (result.inventory && result.loaderEnabled === false) status().textContent += ' · 加载入口未启用，点击启动将备份修复；仅限本机练习。';
-    if ($('#inventoryLaunch')) $('#inventoryLaunch').disabled = installing || !result.inventory;
+    const directory=field().value;
+    const result = await desktop.getCs2Status(directory);
+    if (!status()||field()?.value!==directory) return;
+    inventoryPresent = Boolean(result.inventory)&&!result.health?.inventory.repair;
+    const h=result.health;
+    const inventoryText=h?.inventory.repair?h.inventory.status:result.inventoryNeedsUpdate?'请更新 '+(result.inventoryVersion || '（版本未知）'):
+      result.inventory?'已安装 v'+(result.inventoryVersion || expectedVersion):'未安装';
+    status().textContent='饰品工坊：'+inventoryText+' · 人机增强：'+(h?.bots.status || (result.bots?'已安装':'未安装'))+
+      ' · Demo 重玩：'+(h?.demo.status || (result.demo?'已安装':'未安装'));
+    if (result.inventory && result.loaderEnabled === false) status().textContent += ' · 加载入口未启用，请在「检查插件环境」中开启；仅限本机练习。';
+    if ($('#inventoryLaunch')) $('#inventoryLaunch').disabled = installing || !inventoryPresent;
     updateCs2PluginStatuses(result);
-    const inventoryLabel = result.inventoryNeedsUpdate ? '请更新' : result.inventory ? '已安装' : '可安装';
+    const inventoryLabel = result.inventoryNeedsUpdate ? '请更新' : result.inventory ? (result.loaderEnabled===false?'已安装 · 入口关闭':'已安装') : '可安装';
     $('#detailStatus').textContent = inventoryLabel;
     $('#detailStatus').classList.toggle('is-installed', Boolean(result.inventory) && !result.inventoryNeedsUpdate);
     $('#detailStatus').classList.toggle('is-update', Boolean(result.inventoryNeedsUpdate));
     $('#detailState').textContent = inventoryLabel;
+    showHealth($,result,'inventory','inventoryInstall','inventoryUninstall');
     await desktop.saveState({ installedFeatures: [...state.installed] });
   };
   void desktop.findCs2Directory().then(value => { if (value && field() && !field().dataset.chosen && !field().value) field().value = value; return refresh(); }).catch(cause => { if (status()) status().textContent = cause.message; });
-  $('#inventoryRuntimeDownload').onclick = () => desktop.downloadResource('cs2-runtime').catch(cause => toast(cause.message, 'error'));
   $('#inventoryChoose').addEventListener('click', async () => {
     try { const value = await desktop.chooseCs2Directory(); if (value && field()) { field().dataset.chosen = 'true'; field().value = value; await refresh(); } } catch (cause) { toast(cause.message, 'error'); }
   });
@@ -2264,13 +2433,9 @@ function bindInventoryControls(surface) {
     if (!directory) { toast('请先选择 CS2 游戏目录。', 'warning'); return; }
     busy(true);
     try {
-      const cleanOtherPlugins = await cs2InstallChoice('清理其他 CS2 插件？', '安装饰品工坊会清理其他插件，保留CS2人机工坊的人机增强、Demo 重玩与共享运行库。选择“否”会取消安装。请先关闭 CS2 和 Panel。', [{ label: '否，取消安装', value: false }, { label: '是，继续安装', value: true, primary: true }]);
-      if (!cleanOtherPlugins) return;
-      const keepBackup = await cs2InstallChoice('保留文件备份？', '备份保存在所选游戏目录下。即使不保留备份，安装失败时也会尝试恢复原文件。', [{ label: '取消安装', value: null }, { label: '不保留备份', value: false }, { label: '保留备份', value: true, primary: true }]);
-      if (keepBackup === null) return;
-      if (status()) status().textContent = '正在校验资源、准备运行库并安装，请稍候…';
-      const result = await desktop.installInventory(directory, { cleanOtherPlugins, keepBackup });
-      if (result.cancelled) return;
+      if (status()) status().textContent = '正在校验资源并准备安装清单…';
+      const result = await installWithPreferences(field(),keepBackup=>desktop.installInventory(directory, { preview: true, keepBackup }));
+      if (result.cancelled) { if (status()) status().textContent = '安装已取消，未写入插件。'; return; }
       await refresh();
       const message = '饰品工坊已安装。进入本机地图后先执行 exec rain-alley-inventory.cfg，再在聊天中输入 !ws。' + (result.backup ? '备份：' + result.backup : '') + (result.cleanupPending?.length ? '部分临时文件待系统释放后清理。' : '');
       if (status()) status().textContent += '。' + message;
@@ -2284,16 +2449,11 @@ function bindInventoryControls(surface) {
     if (!directory) { toast('请先选择 CS2 游戏目录。', 'warning'); return; }
     busy(true);
     try {
-      const keepConfig = await cs2InstallChoice('保留饰品工坊配置？', '库存 JSON 与自行添加的文件始终保留。共享运行库和人机增强不会移除。', [{ label: '取消卸载', value: null }, { label: '移除工坊配置', value: false }, { label: '保留配置', value: true, primary: true }]);
-      if (keepConfig === null) return;
-      const plan = await desktop.inspectInventoryUninstall(directory, keepConfig);
-      if (!plan.files.length) { toast('此目录没有可卸载的工坊文件。'); return; }
-      const confirmed = await cs2InstallChoice('确认卸载饰品工坊？', '将移走 ' + plan.files.length + ' 个文件；其中 ' + plan.changed + ' 个与官方包不同。所有移除文件都会保存到恢复备份。人机增强与共享运行库继续保留。', [{ label: '取消卸载', value: false }, { label: '确认卸载', value: true, danger: true }]);
-      if (!confirmed) return;
-      const result = await desktop.uninstallInventory(directory, { keepConfig, confirmed, fingerprint: plan.fingerprint });
+      const result = await removePlugin(field(),'inventory',desktop);
+      if (!result) return;
       await refresh();
-      if (status()) status().textContent += '。恢复备份：' + result.backup;
-      toast('饰品工坊已卸载。恢复备份：' + result.backup, 'success', 7000);
+      if (status()) status().textContent += '。' + backupResult(result);
+      toast('饰品工坊已卸载。'+backupResult(result),result.cleanupPending?.length?'warning':'success',7000);
     } catch (cause) { toast(cause.message, 'error', 7000); }
     finally { busy(false); }
   });

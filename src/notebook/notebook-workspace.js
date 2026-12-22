@@ -128,7 +128,7 @@ export async function mountNotebookWorkspace(root) {
           onStatus: (status, kind) => { entry.status = status; entry.kind = kind; updateTab(entry); },
           onTitle: title => { entry.title = title; updateTab(entry); },
           onSaved: saved => {
-            if (disposed) return;
+            if (disposed || !entries.has(entry.id)) return;
             if (!entry.controller?.pending()) entry.title = saved.title || '';
             metadata.set(saved.id, { ...metadata.get(saved.id), ...saved });
             listController?.updateNote(saved);
@@ -329,6 +329,20 @@ export async function mountNotebookWorkspace(root) {
     },
     onOpen: id => openMany([id]),
     onOpenMany: openMany,
+    // Explicit deletion must not run prepareClose(), which saves the note.
+    onDeleted(ids) {
+      if (disposed) return;
+      for (const id of ids) {
+        metadata.delete(id);
+        const entry = entries.get(id);
+        if (!entry) continue;
+        entries.delete(id);
+        entry.controller?.dispose();
+        entry.pane.remove();
+      }
+      if (activeId !== 'list' && !entries.has(activeId)) activate('list', true);
+      else renderTabs();
+    },
     onListChange: payload => {
       metadata.clear();
       payload.notes.forEach(note => metadata.set(note.id, note));

@@ -3,12 +3,12 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
-const { owned, retainedRuntime, demoOverlap, shared } = require('./cs2-ownership.cjs');
+
 
 const payload = require('./cs2-payload-manifest.json');
 const legacy = require('./cs2-legacy-payload-manifest.json');
 const INSTALL_ENTRIES = payload.installEntries;
-const currentHashes = new Map(payload.files.map(item => [item.path.toLowerCase(), item.sha256]));
+
 const knownBotHashes = new Map();
 for (const item of [...payload.files, ...legacy.files]) {
   const relative = item.path.toLowerCase();
@@ -36,7 +36,7 @@ function extractArchive(archive, stage) {
 
 // A committed install must never roll back because antivirus/Windows still holds
 // an extracted DLL open. Rollback storage lives outside the extraction directory.
-async function installOfficialPayload({ root, archive, keepBackup, io = fs, extract = extractArchive, entries = INSTALL_ENTRIES, preserveBot = false, installingDemo = false, obsoleteFiles = [] }) {
+async function installOfficialPayload({ root, archive, keepBackup, io = fs, extract = extractArchive, entries = INSTALL_ENTRIES, preserveBot = false, installingDemo = false, obsoleteFiles = [], confirmPlan }) {
   const stage = await io.mkdtemp(path.join(os.tmpdir(), 'rain-alley-cs2-'));
   const rollback = path.join(root, `.rain-alley-${keepBackup ? 'backup' : 'rollback'}-${crypto.randomUUID()}`);
   const journal = { root, archive, phase: 'preparing', moved: [], installed: [], created: [] };
@@ -66,24 +66,16 @@ async function installOfficialPayload({ root, archive, keepBackup, io = fs, extr
     await retryBusy(() => io.rename(source, target));
     journal.moved.push(relative); await record();
   }
+  let review;
   async function copyTree(source, relative) {
     const target = path.join(root, relative);
     await assertAncestors(target);
     const info = await io.lstat(source);
     if (info.isSymbolicLink()) throw new Error('安装文件包含不支持的链接。');
     if (!info.isDirectory()) {
-      // DemoTracer requires the matched API v3 provider. Installing bots later
-      // must not downgrade its provider, API or Harmony assembly.
-      if (!installingDemo && demoOverlap(relative) && await exists(path.join(root, 'addons/counterstrikesharp/plugins/DemoTracer/DemoTracer.dll'), io)) return;
-      // Companion archives can contain an older CSS/Metamod runtime. Preserve
-      // the current verified runtime installed by Bot Improver, while letting
-      // DemoTracer install its matched BotRandomizer API/Harmony provider.
-      const normalized = relative.replaceAll('\\','/').toLowerCase();
-      if (preserveBot && shared(relative) && !demoOverlap(relative) && currentHashes.has(normalized) && await exists(target,io)) {
-        const hash = crypto.createHash('sha256').update(await io.readFile(target)).digest('hex');
-        if (hash === currentHashes.get(normalized)) return;
-      }
-      if (relative.replaceAll('\\', '/').toLowerCase().startsWith('addons/counterstrikesharp/configs/') && await exists(target, io)) return;
+      const item = review.targets.get(relative.replaceAll('\\','/').toLowerCase());
+      if (!item) throw new Error('出现未预览的文件：' + relative);
+      if (item.action === 'keep') return;
       if (await exists(target, io)) await moveOld(relative);
       // Record before copy: a failed write can leave a partial destination.
       journal.installed.push(relative); await record();
@@ -92,53 +84,31 @@ async function installOfficialPayload({ root, archive, keepBackup, io = fs, extr
     if (await exists(target, io)) {
       const targetInfo = await io.lstat(target);
       if (targetInfo.isSymbolicLink()) throw new Error('游戏插件路径是链接，请选择实际游戏目录。');
-      if (!targetInfo.isDirectory()) await moveOld(relative);
+      if (!targetInfo.isDirectory()) throw new Error('安装目录与现有文件冲突：' + relative);
     }
     if (!await exists(target, io)) { await io.mkdir(target, { recursive: true }); journal.created.push(relative); }
     for (const entry of await io.readdir(source)) await copyTree(path.join(source, entry), path.join(relative, entry));
   }
   try {
     await extract(archive, stage);
+    if (entries === INSTALL_ENTRIES && extract === extractArchive) {
+      // Keep the verified upstream archive intact; stage the newer shared host before review.
+      await require('./runtime-overlay.cjs').applyRuntimeOverlay(stage,stage,extractArchive);
+    }
     for (const name of entries) if (!await exists(path.join(stage, name), io)) throw new Error('官方 ZIP 缺少所需文件，未开始安装。');
     // Validate the destination root before touching plugin files.
     await assertAncestors(root);
     if ((await io.lstat(root)).isSymbolicLink()) throw new Error('请选择实际游戏目录。');
-    await io.mkdir(rollback); await record();
-    for (const relative of obsoleteFiles) await moveOld(relative);
+    const obsolete = [...obsoleteFiles];
     if (!preserveBot) {
       const currentPaths = new Set(payload.files.map(item => item.path.toLowerCase()));
-      // Remove known obsolete upstream files transactionally, including the old
-      // versioned Panel, so users cannot accidentally launch the old version.
-      for (const item of legacy.files) if (!currentPaths.has(item.path.toLowerCase())) await moveOld(item.path);
+      for (const item of legacy.files) if (!currentPaths.has(item.path.toLowerCase())) obsolete.push(item.path);
     }
-    // Walk nested CSS plugins too; companion ownership is independent of UI flags.
-    const allowed = new Set();
-    async function collect(dir, prefix = '') {
-      for (const item of await io.readdir(dir, { withFileTypes: true })) {
-        const rel = path.posix.join(prefix, item.name);
-        if (item.isSymbolicLink()) throw new Error('安装资源包含链接。');
-        if (item.isDirectory()) await collect(path.join(dir, item.name), rel);
-        else allowed.add(rel.toLowerCase());
-      }
-    }
-    await collect(stage);
-    async function clean(dir, prefix) {
-      if (!await exists(dir, io)) return;
-      await assertAncestors(dir);
-      for (const item of await io.readdir(dir, { withFileTypes: true })) {
-        const rel = path.posix.join(prefix, item.name);
-        if (item.isSymbolicLink()) throw new Error('插件路径包含链接或目录联接。');
-        if (item.isDirectory()) {
-          await clean(path.join(dir, item.name), rel);
-          await io.rmdir(path.join(dir, item.name)).catch(error => { if (!['ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error; });
-        }
-        else if (!allowed.has(rel.toLowerCase()) && !owned(rel) && !retainedRuntime(rel)) await moveOld(rel);
-      }
-    }
-    await clean(path.join(root, 'addons'), 'addons');
     if (entries.includes('gameinfo.gi') && await exists(path.join(root, 'gameinfo.gi'), io)) {
       await assertAncestors(path.join(root, 'gameinfo.gi'));
-      let current = await io.readFile(path.join(root, 'gameinfo.gi'), 'utf8');
+      const before = await io.readFile(path.join(root, 'gameinfo.gi'));
+      let current = before.toString('utf8');
+      if (!Buffer.from(current).equals(before)) throw new Error('无法无损编辑 gameinfo.gi，已停止安装。');
       if (/"?SearchPaths"?\s*\{/i.test(current)) {
         current = require('./cs2-loader.cjs').enableMetamod(current);
         if (!preserveBot && !current.toLowerCase().includes('csgo/overrides/botprofile.vpk')) current = current.replace(/("?SearchPaths"?\s*\{)/i, '$1\n\t\t\tGame\tcsgo/overrides/botprofile.vpk');
@@ -150,8 +120,28 @@ async function installOfficialPayload({ root, archive, keepBackup, io = fs, extr
           await io.writeFile(path.join(stage,'backup','Online','gameinfo.gi'),cleanGameinfo(current,true));
           await io.writeFile(path.join(stage,'backup','WithBots','gameinfo.gi'),current);
         }
-      } else if (preserveBot) throw new Error('gameinfo.gi 缺少 SearchPaths，无法安全启用插件。');
+      } else if (preserveBot || confirmPlan) throw new Error('gameinfo.gi 缺少 SearchPaths，无法安全启用插件。');
     }
+    const sources = [];
+    async function collect(name) {
+      const source = path.join(stage,name);
+      const info = await io.lstat(source);
+      if (info.isSymbolicLink()) throw new Error('安装资源包含链接。');
+      if (info.isDirectory()) {
+        for (const child of await io.readdir(source)) await collect(path.posix.join(name,child));
+      } else sources.push({name,source});
+    }
+    for (const name of entries) await collect(name);
+    review = await require('./cs2-environment.cjs').planInstall({root,sources,obsolete,preserveBot,installingDemo,io});
+    if (confirmPlan) {
+      if (!await confirmPlan(review.plan) || review.plan.conflicts.length) {
+        await cleanup(stage);
+        return { cancelled: true };
+      }
+      await review.verify();
+    }
+    await io.mkdir(rollback); await record();
+    for (const relative of review.plan.retire) await moveOld(relative);
     journal.phase = 'installing'; await record();
     for (const name of entries) await copyTree(path.join(stage, name), name);
     if (entries === INSTALL_ENTRIES) {
@@ -194,7 +184,7 @@ async function installOfficialPayload({ root, archive, keepBackup, io = fs, extr
         else await io.rm(path.join(originalFilesRoot, relative), { force: true });
       } catch { failures.push(path.join('.rain-alley-bot-originals', relative)); }
     }
-    if (!originalFilesRootExisted) await io.rm(originalFilesRoot, { recursive: true, force: true }).catch(() => {});
+    if (capturedOriginalFiles.size && !originalFilesRootExisted) await io.rm(originalFilesRoot, { recursive: true, force: true }).catch(() => {});
     const pendingStage = await cleanup(stage);
     // Never delete a backup that failed to restore. This also applies when the
     // player declined persistent backups: their original files take precedence.

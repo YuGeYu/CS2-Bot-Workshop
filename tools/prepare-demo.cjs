@@ -93,9 +93,10 @@ function updateLegacyManifest(previous) {
 }
 
 function rebuildRuntime() {
-  // The old Quark runtime is CSS 1.0.378. A small overlay upgrades it to the
-  // verified Bot Improver 1.4.10 host (CSS 1.0.381 / shared KHook) without bundling
-  // the >50 MB runtime or installing bot features for replay-only players.
+  // Rebuilding Playback must never silently roll the bundled Metamod back.
+  const pin=require('../src/runtime-overlay-manifest.json');
+  const mm=process.env.CS2_METAMOD_ARCHIVE;
+  if(!mm||hash(mm)!==pin.metamodSha256)throw Error('Set CS2_METAMOD_ARCHIVE to '+pin.metamodSource);
   const runtimeOverlayVersion = '1.0.381';
   const { shared } = require('../src/cs2-ownership.cjs');
   const current = require('../src/cs2-payload-manifest.json');
@@ -106,11 +107,15 @@ function rebuildRuntime() {
   const botArchive = path.resolve(process.env.CS2_BOT_IMPROVER_ARCHIVE || 'E:/dow/CS2BotImprover (2).zip');
   execFileSync('tar.exe', ['-xf', botArchive, '-C', overlay, ...changed.map(item => item.path)], { windowsHide: true });
   for (const item of changed) if (hash(path.join(overlay, item.path)) !== item.sha256) throw new Error('Runtime mismatch');
+  const loaders=changed.filter(i=>i.path.startsWith('addons/metamod/'));
+  execFileSync('tar.exe',['-xf',path.resolve(mm),'-C',overlay,...loaders.map(i=>i.path)],{windowsHide:true});
+  for(const i of loaders)i.sha256=hash(path.join(overlay,i.path));
   const archiveName = `cs2-runtime-${runtimeOverlayVersion}-overlay.zip`;
   const zip = path.join(assets, archiveName);
   execFileSync('tar.exe', ['-a', '-cf', zip, '-C', overlay, 'addons'], { windowsHide: true });
   if (fs.statSync(zip).size > 50_000_000) throw new Error('Runtime overlay exceeds resource policy');
   fs.writeFileSync(path.join(root, 'src/runtime-overlay-manifest.json'), JSON.stringify({
+    metamod:pin.metamod,metamodSource:pin.metamodSource,metamodSha256:pin.metamodSha256,
     version: `CSS ${runtimeOverlayVersion}`,
     archiveName,
     archiveSha256: hash(zip),

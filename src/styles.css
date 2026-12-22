@@ -798,6 +798,9 @@ section.detail-page:has(> .demo-detail-card) > .tool-page-heading,
 .cs2-install-controls label { min-width: 0; display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
 .cs2-install-controls input { width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 13px; }
 .map-rotation-toggle { display: flex !important; grid-column: 1 / -1; align-items: center; gap: 10px; min-height: 40px; color: var(--ink) !important; font-size: 14px !important; }
+.map-strategy { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.map-strategy select { min-height: 38px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line); color: var(--ink); background: var(--surface-2); font: inherit; }
+.map-strategy p { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.75; color: var(--muted); }
 .map-rotation-toggle input { width: 18px; height: 18px; min-height: 18px; accent-color: var(--accent); }
 .map-rotation-pool { grid-column: 1 / -1; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .map-rotation-pool-heading, .map-rotation-available-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }

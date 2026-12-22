@@ -1,3 +1,4 @@
+import { installWithPreferences, removePlugin, backupResult } from './cs2-preferences.js';
 import { features } from './features.js';
 
 const demoVersion = features.find(feature => feature.id === 'cs2-demo').version;
@@ -7,12 +8,12 @@ export function demoMarkup() {
     <section class="demo-step">
       <span class="page-eyebrow">PLAYBACK / ${demoVersion}</span>
       <h3>安装 CS2 回放插件</h3>
-      <p class="cs2-download-note">工坊附带轻量 Playback 插件包。插件与 DemoTracer 桌面端请保持同一版本。首次安装若缺少 CS2 共享运行库，请先获取运行库 ZIP。</p>
+      <p class="cs2-download-note">工坊附带轻量 Playback 插件包。插件与 DemoTracer 桌面端请保持同一版本。共享运行库已内置，安装时自动补齐。</p>
       <label>CS2 游戏目录<input id="demoDirectory" readonly placeholder="自动识别或选择 CS2 游戏目录" /></label>
       <div class="demo-actions">
         <button class="action-secondary" id="demoChoose">选择目录</button>
         <button class="action-secondary" id="demoRefresh">重新检测</button>
-        <button class="action-secondary" id="demoRuntimeDownload">获取共享运行库 · 夸克网盘</button>
+
       </div>
       <p id="demoStatus" role="status" class="cs2-download-note">选择 CS2 游戏目录后可检测已安装的 Playback 插件。</p>
       <div class="demo-actions">
@@ -81,12 +82,15 @@ export function bindDemoControls(surface, { desktop, choose, toast, onStatus, on
       return;
     }
     const result = await desktop.getCs2Status(field.value);
-    playbackInstalled = result.demo === true;
-    status.textContent = 'Playback：' + (result.demo
+    playbackInstalled = result.demo === true || Boolean(result.health?.demo.repair);
+    const h=result.health;
+    const playback=h?.demo.repair?h.demo.status:result.demo
       ? (result.demoVersion ? '已安装 ' + result.demoVersion + (result.demoVersion !== demoVersion ? '（可更新）' : '') : '已安装（版本未知，可重新安装）')
-      : '未安装') + ' · 人机增强：' + (result.bots ? '已安装' : '未安装') + ' · 饰品工坊：' + (result.inventory ? '已安装' : '未安装');
+      : '未安装';
+    status.textContent='Playback：'+playback+' · 人机增强：'+(h?.bots.status || (result.bots?'已安装':'未安装'))+
+      ' · 饰品工坊：'+(h?.inventory.status || (result.inventory?'已安装':'未安装'));
     $('#demoInstall').disabled = false;
-    $('#demoUninstall').disabled = !result.demo;
+    $('#demoUninstall').disabled = !playbackInstalled;
     await onStatus(result);
   };
 
@@ -125,19 +129,11 @@ export function bindDemoControls(surface, { desktop, choose, toast, onStatus, on
     }
   }));
   $('#demoRefresh').addEventListener('click', () => run(refresh));
-  $('#demoRuntimeDownload').addEventListener('click', () => run(async () => {
-    await desktop.downloadResource('cs2-runtime');
-    toast('已打开 CS2 共享运行库下载页面。', 'success');
-  }));
   $('#demoInstall').addEventListener('click', () => run(async () => {
     if (!field.value) throw new Error('请先选择 CS2 游戏目录。');
-    const cleanOtherPlugins = await choose('清理其他 CS2 插件？', '安装回放插件会清理其他插件，保留工坊的人机增强、饰品工坊及共享组件。选择“否”会取消整个安装。请先关闭 CS2 和 Panel。', [{ label: '否，取消安装', value: false }, { label: '是，继续安装', value: true, primary: true }]);
-    if (!cleanOtherPlugins) return;
-    const keepBackup = await choose('保留文件备份？', '备份保存在所选游戏目录下。不保留备份时，安装失败也会尝试恢复原文件；恢复失败会保留恢复资料。', [{ label: '取消安装', value: null }, { label: '不保留备份', value: false }, { label: '保留备份', value: true, primary: true }]);
-    if (keepBackup === null) return;
-    status.textContent = '正在校验并安装 Playback 插件，请稍候…首次使用时可能需要选择共享运行库 ZIP。';
-    const result = await desktop.installDemo(field.value, { cleanOtherPlugins, keepBackup });
-    if (result.cancelled) return;
+    status.textContent = '正在准备 Playback 安装清单，请稍候…将自动校验共享运行库。';
+    const result = await installWithPreferences(field,keepBackup=>desktop.installDemo(field.value, { preview: true, keepBackup }));
+    if (result.cancelled) { status.textContent = '已取消，未写入插件。'; return; }
     await refresh();
     const message = '回放插件已安装。' + (result.backup ? '备份：' + result.backup : '') + (result.cleanupPending?.length ? '部分临时文件待系统释放后清理。' : '');
     status.textContent = message;
@@ -146,17 +142,11 @@ export function bindDemoControls(surface, { desktop, choose, toast, onStatus, on
   }));
   $('#demoUninstall').addEventListener('click', () => run(async () => {
     if (!field.value) throw new Error('请先选择 CS2 游戏目录。');
-    const keepConfig = await choose('保留回放配置？', '卸载只移除回放组件；GUI、原始 Demo、回放库和个人文件会保留。', [{ label: '取消卸载', value: null }, { label: '移除附带配置', value: false }, { label: '保留配置', value: true, primary: true }]);
-    if (keepConfig === null) return;
-    const plan = await desktop.inspectDemoUninstall(field.value, keepConfig);
-    if (!plan.files.length) { toast('未找到可卸载的回放文件。'); return; }
-    const confirmed = await choose('确认卸载回放插件？', '将移走 ' + plan.files.length + ' 个文件，其中 ' + plan.changed + ' 个与附带资源不同。移除文件会存入恢复备份。请先关闭 CS2 和 Panel。', [{ label: '取消卸载', value: false }, { label: '确认卸载', value: true, danger: true }]);
-    if (!confirmed) return;
-    const result = await desktop.uninstallDemo(field.value, { keepConfig, confirmed, fingerprint: plan.fingerprint });
-    if (result.cancelled) return;
+    const result = await removePlugin(field,'demo',desktop);
+    if (!result) return;
     await refresh();
-    status.textContent += '。恢复备份：' + result.backup;
-    toast('回放插件已卸载，恢复备份：' + result.backup, 'success', 7000);
+    status.textContent += '。'+backupResult(result);
+    toast('回放插件已卸载。'+backupResult(result),result.cleanupPending?.length?'warning':'success',7000);
   }));
 
   $('#demoGuiRelease').addEventListener('click', () => run(async () => {

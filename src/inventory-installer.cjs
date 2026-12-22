@@ -7,11 +7,11 @@ const { shared } = require('./cs2-ownership.cjs');
 const runtimeManifest = require('./cs2-payload-manifest.json');
 const inventoryManifest = require('./inventory-payload-manifest.json');
 const configPath = 'cfg/rain-alley-inventory.cfg';
-async function installInventory({ root, archive, runtimeArchive, keepBackup }) {
+async function installInventory({ root, archive, runtimeArchive, keepBackup, confirmPlan }) {
   const digest = crypto.createHash('sha256').update(await fs.readFile(archive)).digest('hex');
   if (digest !== inventoryManifest.archiveSha256) throw new Error('随应用附带的库存资源包校验失败。');
-  if (!runtimeArchive && !await require('./runtime-overlay.cjs').hasCompatibleRuntime(root)) throw new Error('共享运行库不完整，请选择共享运行库 ZIP 后重新安装。');
-  return installOfficialPayload({ root, archive, keepBackup, entries: ['addons', 'cfg', 'gameinfo.gi'], preserveBot: true,
+  if (!runtimeArchive && !await require('./runtime-overlay.cjs').hasCompatibleRuntime(root)) runtimeArchive=require('./runtime-overlay.cjs').bundledArchive();
+  return installOfficialPayload({ root, archive, keepBackup, confirmPlan, entries: ['addons', 'cfg', 'gameinfo.gi'], preserveBot: true,
     extract: async (_archive, stage) => {
       // Reuse compatible runtime files only, without installing bot features.
       if (runtimeArchive) {

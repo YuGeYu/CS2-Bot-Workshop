@@ -19,9 +19,18 @@ async function prepareInventoryLaunch(root) {
   if (!root || !(await checked(root, 'addons/counterstrikesharp/plugins/InventorySimulator/InventorySimulator.dll'))?.isFile()) throw new Error('请先安装饰品工坊。');
   if (!await require('./runtime-overlay.cjs').hasCompatibleRuntime(root)) throw new Error('共享运行库缺失或已改变，请先重新安装饰品工坊以修复运行库。');
   if (!(await checked(root, 'gameinfo.gi'))?.isFile()) throw new Error('未找到 gameinfo.gi，请先验证游戏文件完整性。');
+  return setLoader(root,true);
+}
+async function setLoader(root, enabled, expected) {
+  if (!(await require('./cs2-uninstaller.cjs').checked(root,'gameinfo.gi'))?.isFile()) throw new Error('未找到游戏配置。');
   const file = path.join(root, 'gameinfo.gi');
   const original = await fs.readFile(file);
-  const updated = Buffer.from(enableMetamod(original.toString('utf8')));
+  if (expected && crypto.createHash('sha256').update(original).digest('hex') !== expected) throw new Error('游戏配置已改变，请重新检测。');
+  const text = original.toString('utf8');
+  if (!Buffer.from(text).equals(original)) throw new Error('无法无损编辑该游戏配置，请手动检查。');
+  const updated = Buffer.from(enabled ? enableMetamod(text) :
+    text.replace(/^[ \t]*"?Game"?[ \t]+"?csgo[\\/]addons[\\/]metamod"?[ \t]*(?:\/\/[^\r\n]*)?(?:\r*\n|$)/gim,''));
+  if (hasMetamodEntry(updated.toString('utf8')) !== enabled) throw new Error('加载入口格式异常，未修改。');
   if (updated.equals(original)) return { repaired: false };
   const backup = path.join(root, `.rain-alley-loader-${crypto.randomUUID()}`);
   await fs.mkdir(backup);
@@ -35,4 +44,4 @@ async function prepareInventoryLaunch(root) {
   }
   return { repaired: true, backup };
 }
-module.exports = { hasMetamodEntry, enableMetamod, prepareInventoryLaunch };
+module.exports = { setLoader, hasMetamodEntry, enableMetamod, prepareInventoryLaunch };

@@ -12,6 +12,9 @@ function subscribe(channel, listener) {
 
 contextBridge.exposeInMainWorld('alleyDesktop', Object.freeze({
   desk: (action,arg) => ipcRenderer.invoke('desk:run',action,arg),
+  agentInstalled: (id,error) => {
+    if (/^local-[0-9a-f-]{36}$/.test(id)) ipcRenderer.send('agent:installed:'+id,error);
+  },
   onDesk: fn=>subscribe('desk:event',fn),
   minimize: () => ipcRenderer.invoke('window:minimize-to-taskbar'),
   minimizeToTaskbar: () => ipcRenderer.invoke('window:minimize-to-taskbar'),
@@ -23,6 +26,8 @@ contextBridge.exposeInMainWorld('alleyDesktop', Object.freeze({
   closeToTray: () => ipcRenderer.send('window:close-to-tray'),
   quit: () => ipcRenderer.invoke('window:quit'),
   toggleAlwaysOnTop: (value) => ipcRenderer.invoke('window:toggle-always-on-top', Boolean(value)),
+  skillCenter: action => ipcRenderer.invoke('skill-center:run',action),
+  recordWorkshopUse: () => ipcRenderer.invoke('app:record-use'),
   version: () => ipcRenderer.invoke('app:version'),
   theme: () => ipcRenderer.invoke('app:theme'),
   getState: () => ipcRenderer.invoke('app:get-state'),
@@ -104,11 +109,15 @@ contextBridge.exposeInMainWorld('alleyDesktop', Object.freeze({
   openInventoryFolder: directory => ipcRenderer.invoke('inventory:open-folder', directory),
   launchInventoryGame: directory => ipcRenderer.invoke('inventory:launch', directory),
   getCs2Status: directory => ipcRenderer.invoke('cs2:status', directory),
-  installMapRotation: (directory, keepBackup, enabled, maps) => ipcRenderer.invoke('map-rotation:install', { directory, keepBackup, enabled, maps }),
+  inspectCs2Environment: directory => ipcRenderer.invoke('cs2:environment',directory),
+  setCs2Loader: (directory,enabled,digest) => ipcRenderer.invoke('cs2:set-loader',{directory,enabled,digest}),
+  onCs2Review: listener => subscribe('cs2:review',listener),
+  answerCs2Review: (id,approved) => ipcRenderer.send('cs2:review-result',id,approved),
+  installMapRotation: (directory, keepBackup, enabled, maps, strategy) => ipcRenderer.invoke('map-rotation:install', { directory, keepBackup, enabled, maps, strategy }),
   getMapRotationRuntimeStatus: directory => ipcRenderer.invoke('map-rotation:runtime-status', directory),
   inspectMapRotationUninstall: directory => ipcRenderer.invoke('map-rotation:inspect-uninstall', { directory }),
   uninstallMapRotation: (directory, fingerprint, keepBackup) => ipcRenderer.invoke('map-rotation:uninstall', { directory, fingerprint, keepBackup }),
-  setMapRotationEnabled: (directory, enabled, maps) => ipcRenderer.invoke('map-rotation:set-enabled', { directory, enabled, maps }),
+  setMapRotationEnabled: (directory, enabled, maps, strategy) => ipcRenderer.invoke('map-rotation:set-enabled', { directory, enabled, maps, strategy }),
   installDemo: (directory, choices) => ipcRenderer.invoke('demo:install', { directory, ...choices }),
   inspectDemoUninstall: (directory, keepConfig) => ipcRenderer.invoke('demo:inspect-uninstall', { directory, keepConfig }),
   uninstallDemo: (directory, choices) => ipcRenderer.invoke('demo:uninstall', { directory, ...choices }),

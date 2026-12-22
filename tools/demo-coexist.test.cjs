@@ -37,7 +37,7 @@ test('real payloads: all six installation orders, shared provider, uninstall/rei
       for (const name of order) await install(name);
       for (const p of [bot,demo,inv,api]) assert.ok(await exists(p), order.join(',')+': '+p);
       for (const item of require('../src/runtime-overlay-manifest.json').files.filter(item=>!item.path.includes('/configs/'))) assert.equal(crypto.createHash('sha256').update(await fs.readFile(file(item.path))).digest('hex'),item.sha256,'current shared host survives '+order.join(',' )+': '+item.path);
-      assert.ok(!await exists('addons/counterstrikesharp/plugins/Foreign/Foreign.dll'));
+      assert.ok(await exists('addons/counterstrikesharp/plugins/Foreign/Foreign.dll'));
       const expected = require('../src/demo-payload-manifest.json').files.find(x=>x.path===provider).sha256;
       const hashProvider = async () => crypto.createHash('sha256').update(await fs.readFile(file(provider))).digest('hex');
       assert.equal(await hashProvider(),expected,'matched provider survives every install order');
@@ -83,7 +83,7 @@ test('standalone replay upgrade backs up obsolete files, preserves configuration
     assert.equal(await fs.readFile(file(foreign),'utf8'),'foreign-plugin');
     const result = await installDemo({root,archive,runtimeArchive:path.join(assets,'cs2-shared-runtime.zip'),keepBackup:true});
     assert.equal(await fs.readFile(path.join(result.backup,obsolete),'utf8'),'legacy-native-config');
-    assert.equal(await fs.readFile(path.join(result.backup,foreign),'utf8'),'foreign-plugin');
+    assert.equal(await fs.readFile(file(foreign),'utf8'),'foreign-plugin');
     await assert.rejects(fs.access(file(obsolete)));assert.equal(await fs.readFile(file(config),'utf8'),'personal-configuration');
     assert.equal(JSON.parse(await fs.readFile(file(receipt), 'utf8')).bundle_version, demoRelease.version);
     await assert.rejects(fs.access(file(bot)));await assert.rejects(fs.access(file(inv)));
@@ -94,8 +94,21 @@ test('standalone replay upgrade backs up obsolete files, preserves configuration
     assert.equal(await fs.readFile(file(config),'utf8'),'personal-configuration','reuse needs no external ZIP and keeps config');
     const host=file('addons/counterstrikesharp/api/CounterStrikeSharp.API.dll'), originalHost=await fs.readFile(host);
     await fs.writeFile(host,'damaged-host');
-    await assert.rejects(installDemo({root,archive,keepBackup:false}),/共享运行库不完整/);
-    await fs.writeFile(host,originalHost);
+    // A missing host is repairable offline; an unrecognised DLL must not be overwritten.
+    const conflict=await installDemo({root,archive,keepBackup:false,confirmPlan:async plan=>{
+      assert.ok(plan.conflicts.some(p=>p.endsWith('CounterStrikeSharp.API.dll')));
+      return true;
+    }});
+    assert.equal(conflict.cancelled,true);
+    assert.equal(await fs.readFile(host,'utf8'),'damaged-host');
+    await fs.unlink(host);
+    const repaired=await installDemo({root,archive,keepBackup:false,confirmPlan:async plan=>{
+      assert.ok(plan.add.some(p=>p.endsWith('CounterStrikeSharp.API.dll')));
+      return true;
+    }});
+    assert.equal(repaired.installed,true);
+    assert.deepEqual(await fs.readFile(host),originalHost);
+    assert.equal(await fs.readFile(file(config),'utf8'),'personal-configuration');
     const options={root,plugin:'demo',keepConfig:true};const plan=await inspectUninstall(options);
     await uninstallPayload({...options,fingerprint:plan.fingerprint});
     assert.equal(await fs.readFile(file(config),'utf8'),'personal-configuration');

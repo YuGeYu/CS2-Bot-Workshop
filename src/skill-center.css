@@ -1,0 +1,25 @@
+#skillCenterPage .sk-wrap{max-width:940px;margin:auto;color:var(--wb-fg);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+#skillCenterPage :is(header,.sk-bar,.sk-sample,.sk-meta),#skRows>div{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#skillCenterPage header{flex-wrap:wrap}
+#skillCenterPage h1{font-size:clamp(26px,3vw,36px);margin:4px 0;letter-spacing:-.03em}
+#skillCenterPage h2{margin:0;font-size:18px}
+#skillCenterPage small{font-size:13px;color:var(--wb-mark);font-weight:600}
+#skillCenterPage p{margin:6px 0;color:var(--wb-sub)}
+#skillCenterPage button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--wb-line);background:var(--wb-tint);color:var(--wb-fg);padding:7px 14px;border-radius:10px;white-space:nowrap}
+#skillCenterPage button:hover{filter:brightness(1.12);border-color:var(--wb-mark)}
+#skillCenterPage button:disabled{opacity:.55;cursor:default}
+#skillCenterPage #skDownload{font-size:15px;font-weight:650;padding:12px 22px;background:var(--wb-mark);color:var(--wb-bg-solid,#101e37)}
+:root[data-theme=light] #skillCenterPage #skDownload{color:white}
+#skillCenterPage .sk-meta{justify-content:flex-start;flex-wrap:wrap;color:var(--wb-sub);font-size:13px;margin-top:10px}
+#skillCenterPage .sk-meta span:first-child,#skMessage,#skRows [data-state=current] span{color:var(--wb-mark)}
+#skillCenterPage .sk-wrap>section{padding:22px 24px;margin:20px 0;border:1px solid var(--wb-line);border-radius:18px;background:var(--wb-card)}
+#skillCenterPage .sk-bar{flex-wrap:wrap}
+#skRows>div{padding:14px 0;border-bottom:1px solid var(--wb-line)}
+#skRows span{white-space:nowrap;color:var(--wb-sub);font-size:13px}
+#skRows code,#skillCenterPage details code{display:block;color:var(--wb-sub);font-size:12px;user-select:text}
+#skillCenterPage #skRows+p,#skillCenterPage details{font-size:13px;color:var(--wb-sub);margin:14px 0 0}
+#skillCenterPage ol{padding-left:20px}
+#skillCenterPage li{margin-bottom:6px}
+#skillCenterPage .sk-sample{background:var(--wb-tint);padding:14px;border-radius:12px}
+#skillCenterPage :is(#skPrompt,#skSaved){user-select:text}
+#skillCenterPage summary{cursor:pointer}

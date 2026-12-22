@@ -1,11 +1,11 @@
 {
-  "preparedAt": "2026-12-17T13:54:25.237Z",
+  "preparedAt": "2026-12-22T01:15:30.883Z",
   "uploaded": false,
   "files": [
     {
       "path": ".gitattributes",
-      "bytes": 174,
-      "sha256": "cc9fc3a1ec904b57f9964d29a6e03ce4da79a26936ffa9ba89a278e917d9898a"
+      "bytes": 273,
+      "sha256": "e9a33d2f6edf224610c1bd58eef8a0cb13bed72a9829c705798b5fd18acf5bd5"
     },
     {
       "path": ".gitignore",
@@ -24,18 +24,18 @@
     },
     {
       "path": "README.md",
-      "bytes": 12302,
-      "sha256": "e9b1d7ff0643966d34292d70ec8f78875a8ee4d107c10dde43e6ca93d320528c"
+      "bytes": 12361,
+      "sha256": "116ebb22ac8a71b08463394b08df29e729a12603cb8ec5d8f6ff2252e8844a7b"
     },
     {
       "path": "package.json",
-      "bytes": 5578,
-      "sha256": "b5b1b5723166f773be966f74b6860375196e53b6cd312b5907df3c2c81d08ac8"
+      "bytes": 5530,
+      "sha256": "f8f6765550ba0cc267638dc9178d63ef833e9130320c953ee0218f7c362b180b"
     },
     {
       "path": "package-lock.json",
       "bytes": 195872,
-      "sha256": "53d74e73d827f581f719a3e014f590f2fd0debfc3d857478ff0be76fa46a70b7"
+      "sha256": "c86c1d7116c8b8f676b207509381f969d9427d4a69da6f7a9de5282124012bca"
     },
     {
       "path": "start.cjs",
@@ -61,6 +61,11 @@
       "path": "功能模块规范.md",
       "bytes": 14348,
       "sha256": "edce1ff6c2889ee341f0467351fabd3093b945b57644fe6c7ac7def06e0cd83c"
+    },
+    {
+      "path": "src/agent-bridge.cjs",
+      "bytes": 4145,
+      "sha256": "b2ccedf76260d524ff299330f1ac7966589fd4d9f414c5473ca436a44ca15b49"
     },
     {
       "path": "src/airlight.css",
@@ -114,8 +119,8 @@
     },
     {
       "path": "src/catalog.js",
-      "bytes": 145468,
-      "sha256": "8a024903b262a6d7190be458508b42d9f0f84b96102cae8940ca5f3fb5f7a070"
+      "bytes": 150365,
+      "sha256": "5e42e753fdae39c6fde3e295013457b739759164bcf62cad275f0b020f7977f2"
     },
     {
       "path": "src/celebration.js",
@@ -128,9 +133,19 @@
       "sha256": "431c20e0047baa74928bc6b341537ba5b23143d57dd110d569fe1b76f16591a3"
     },
     {
+      "path": "src/cs2-environment.cjs",
+      "bytes": 6004,
+      "sha256": "cb0111df6660a21c29e68fc298db8a0fd83b153721a75f850f39431cf62bc8f4"
+    },
+    {
+      "path": "src/cs2-health.cjs",
+      "bytes": 2624,
+      "sha256": "afb2e39d22a0d5bd0bca357dfcbfbeef8f56a8cda9b198d6237e6fa4625e6a05"
+    },
+    {
       "path": "src/cs2-installer.cjs",
-      "bytes": 13026,
-      "sha256": "05251296112e4b1e9956dfbfdb6f718d44ae75b821386658c167a3c62eb8afb5"
+      "bytes": 11906,
+      "sha256": "cb4cb913deb1e7aa6b2c73a5b4da5b97b62530f61c1a3174d4f31283ca55ce6f"
     },
     {
       "path": "src/cs2-legacy-payload-manifest.json",
@@ -139,8 +154,8 @@
     },
     {
       "path": "src/cs2-loader.cjs",
-      "bytes": 2315,
-      "sha256": "66485866ddc380827ee615ee36a334654a8293a8274cf31ae02601f817c986a4"
+      "bytes": 3082,
+      "sha256": "9632791cca6602486eb4896781c980f9ee30b3c31d2d1b04dbce4e72dad57194"
     },
     {
       "path": "src/cs2-ownership.cjs",
@@ -153,9 +168,14 @@
       "sha256": "2a339bce9ea2fb7320cb82fa0918197f2c545a43dc90d7d409a4f05b6adbf6e6"
     },
     {
+      "path": "src/cs2-preferences.js",
+      "bytes": 13168,
+      "sha256": "e367ded70946ee149958691f49be681d8f04e27fdbedafc0b4fbce6a41952346"
+    },
+    {
       "path": "src/cs2-uninstaller.cjs",
-      "bytes": 12235,
-      "sha256": "2b9b4d5c2b61426f46999912b7a49bd0ad61386432cf2ab2e73efaf822ee0efc"
+      "bytes": 14029,
+      "sha256": "fcf4e3a90a1625231df3a34a84da57a30a781e6f547b1bf0a8ae0bbe753c4c1d"
     },
     {
       "path": "src/demo-1.6.12-historical-hashes.json",
@@ -169,8 +189,8 @@
     },
     {
       "path": "src/demo-installer.cjs",
-      "bytes": 3008,
-      "sha256": "0f9d01acb4bfe4cd79afd62178647a19061f21de7faa9b538d9d402cfe5aba16"
+      "bytes": 3005,
+      "sha256": "54cb192943304ead811aa3efe98240c9246ba7193772873ff4016acd537e3494"
     },
     {
       "path": "src/demo-legacy-payload-manifest.json",
@@ -184,8 +204,8 @@
     },
     {
       "path": "src/demo-ui.js",
-      "bytes": 11121,
-      "sha256": "b0011a1524fba65157e721563b2dd5bff85fca4ff68f332478dcd388a7389de3"
+      "bytes": 9418,
+      "sha256": "ae1d7e8a644d477cd04eb1b27507f13dcdb7eb028aee9939cec29433d2aaf6c3"
     },
     {
       "path": "src/developer-vault.cjs",
@@ -209,13 +229,13 @@
     },
     {
       "path": "src/external-resources.json",
-      "bytes": 837,
-      "sha256": "134b8cfb5ea57ddd6e7de3c44364f5ec5b431666a492cd31a8772a1cf31a49ab"
+      "bytes": 554,
+      "sha256": "157c477a602b8a8443b8183188f0a887f7c16f9e1feb2110abf3c9c1902169ca"
     },
     {
       "path": "src/features.js",
-      "bytes": 11090,
-      "sha256": "cf7360d43be08258fcff73704d8893b7784d437d8d47590d51d8c6386c2f3ab6"
+      "bytes": 11398,
+      "sha256": "1430e1374ebed57563769511c2e28f30d376f4bb66310a0a67ed462ff8050e3f"
     },
     {
       "path": "src/flat.css",
@@ -279,8 +299,8 @@
     },
     {
       "path": "src/index.html",
-      "bytes": 29036,
-      "sha256": "4eb45a1016e283ee2728142eaf7965918f12dc6b5bace2ad0b95a62da65837bf"
+      "bytes": 29948,
+      "sha256": "4aed2323b4d9b13b3ca52223c525d98b75352d0dcac261873034c24fb8c3cfd7"
     },
     {
       "path": "src/inventory-3.8.2-payload-manifest.json",
@@ -294,8 +314,8 @@
     },
     {
       "path": "src/inventory-installer.cjs",
-      "bytes": 4164,
-      "sha256": "faa96bd98cb99a1f93dc0146c5d2297d5114ace73483d97456ddc931ef104560"
+      "bytes": 4161,
+      "sha256": "40a63c25a632f9fbb18d4803a8f33015fe6e64de7d4b1148cf52a24ffc785290"
     },
     {
       "path": "src/inventory-legacy-payload-manifest.json",
@@ -314,8 +334,8 @@
     },
     {
       "path": "src/inventory-ui.js",
-      "bytes": 2700,
-      "sha256": "4d724a8342b14a1d8aa82393f09588892dfd9facd58a522c2a26ca407dbe5357"
+      "bytes": 2505,
+      "sha256": "983ed16eab4247492bfdcb1b8fe410d6e9061fc0169c8482d56879a501922736"
     },
     {
       "path": "src/linkswift/AGPL-3.0-or-later.txt",
@@ -409,8 +429,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 157402,
-      "sha256": "0532e0543623c89c95766c697321087109406644433f2d0ccf9b4f7773d7ac7c"
+      "bytes": 161784,
+      "sha256": "37a22c061977c7a3b8a4c26efb04bc5180875af609ce48368f336dfb2118ae0b"
     },
     {
       "path": "src/management-ui.js",
@@ -419,8 +439,8 @@
     },
     {
       "path": "src/map-rotation-installer.cjs",
-      "bytes": 10747,
-      "sha256": "2b9f0bf7efc48c3996303ef23b24843673a719e257fd4326e92b23047c4429f0"
+      "bytes": 12509,
+      "sha256": "17edb7cc1c0bbb66213e728e994fdeaf2fc433ca397efa175c153e4a2db6029a"
     },
     {
       "path": "src/map-rotation-maps.js",
@@ -435,7 +455,7 @@
     {
       "path": "src/map-rotation-payload-manifest.json",
       "bytes": 465,
-      "sha256": "b9b60a67b3a65a92c59ff6ce7e2e22f2bd87bc72bf64fba26ad147b2136f8ebe"
+      "sha256": "c0aefb1cfdd60b39fc37e268c01776ca2bc8f4de0675c19ebf53a239c281acf5"
     },
     {
       "path": "src/netdisk-resolver.cjs",
@@ -489,8 +509,8 @@
     },
     {
       "path": "src/notebook/notebook-workspace.js",
-      "bytes": 18371,
-      "sha256": "5f060727a098248e2f85f3cd9efcc8e535831cdd382395a3edd3f499a5685610"
+      "bytes": 18865,
+      "sha256": "85d61a0a33dc5f65b63ca43b28cd07e1c1df987c0e5d90c9bd30c1b530c9900a"
     },
     {
       "path": "src/notebook/notebook.css",
@@ -499,13 +519,13 @@
     },
     {
       "path": "src/notebook/notebook.js",
-      "bytes": 76404,
-      "sha256": "c7bf5ac3b3dc98d3a593fb35b2230dfd1144467071fea7bc75c33b323389bdd1"
+      "bytes": 76556,
+      "sha256": "4c84b3ebc2ac27956e0d083e12826bc0e0cc2cd7568005a54da97f2178aa9314"
     },
     {
       "path": "src/notebook/rain-notebook.css",
-      "bytes": 3807,
-      "sha256": "6f7cde13f0989793607ac0e3a49e32951b6f88e1c667bbc3074dce393b1a6b15"
+      "bytes": 3691,
+      "sha256": "099f6184898e4c752e35918095e0e1c268f1ab2486d01356883f5f94d48f8157"
     },
     {
       "path": "src/offline-mode.css",
@@ -543,14 +563,24 @@
       "sha256": "37ba8f4dcff7aad3c62bacf4864594be32adb83a6e0a7125649b3a6bcb2907a9"
     },
     {
+      "path": "src/plugin-layout.css",
+      "bytes": 7873,
+      "sha256": "8732aa9f4da8ab41f78914e4ee9c489de1dca1f1200cf7bef2330a5c83b4d066"
+    },
+    {
+      "path": "src/plugin-layout.js",
+      "bytes": 11257,
+      "sha256": "0b42c126e72b67ab0e6e8587cfdec2ec197f8f3db652b6bcfa74826010b9c272"
+    },
+    {
       "path": "src/preload.cjs",
-      "bytes": 12739,
-      "sha256": "0cd6b76d421d3e062e20f4095d1552faa5ec0064a729097c3c912a6172c75270"
+      "bytes": 13390,
+      "sha256": "39d1c8cd6fc9da4bc15b38dd3664cd1f638b70b6f62a4bc77572e8e59d5c1fe9"
     },
     {
       "path": "src/release-management-ui.js",
-      "bytes": 6546,
-      "sha256": "4030beadc8aa5d67b5bd0c26e1fe04f201f14f177b3765f3c9b76fbe79004b19"
+      "bytes": 6543,
+      "sha256": "f227b166eb21109ecb5f8c3bf18896b589508237cd4716e4a2af2dbbf6451b11"
     },
     {
       "path": "src/renderer.js",
@@ -564,13 +594,13 @@
     },
     {
       "path": "src/runtime-overlay-manifest.json",
-      "bytes": 7403,
-      "sha256": "83995d4d635bc1f2ab7d2bb753e2ec9354c48679ff0bf9fc6d7fac549bbcfed7"
+      "bytes": 7617,
+      "sha256": "d57181a3928e202fa6d796d016439aa9fe21cec941475874c019c26531177ad8"
     },
     {
       "path": "src/runtime-overlay.cjs",
-      "bytes": 1978,
-      "sha256": "98b80676ab27b9f555eb670eed7029767a4949af37826c7f3c4415f967de752b"
+      "bytes": 2888,
+      "sha256": "40babd57347f5d6abc2278fdd4fbaf3112b43614c2a541baded67b7ab10d323e"
     },
     {
       "path": "src/search-intent.js",
@@ -593,14 +623,39 @@
       "sha256": "6c873148eaae4bf607bc63f8522c5785ed7d816deb0f88cb108857f6fbabce0e"
     },
     {
+      "path": "src/skill-center.cjs",
+      "bytes": 4230,
+      "sha256": "99f473d1794d31dc2d5300eb0690106366b7ce8272146e37e1093f7d17565aa0"
+    },
+    {
+      "path": "src/skill-center.css",
+      "bytes": 2148,
+      "sha256": "31679f8b150c38fcd6ee6307377148b8e9beef0cfab3d51adfbb007c57b8a6b9"
+    },
+    {
+      "path": "src/skill-center.js",
+      "bytes": 4322,
+      "sha256": "bd705269600c3009bfafb8cdc66a1f92f0b74f383eb09cbaa0f6d0a5ab862882"
+    },
+    {
+      "path": "src/skill-package/cs2-workshop-tools.zip",
+      "bytes": 7771,
+      "sha256": "51d38f41219c82e0e6b6a6fb48d90036dba7e5b3da071f83b86411ee73ee91f5"
+    },
+    {
+      "path": "src/skill-package/manifest.json",
+      "bytes": 723,
+      "sha256": "349edbfe2daaa025e063e400644bf7cb4154a7bfa625d5f439b2232d29979c98"
+    },
+    {
       "path": "src/spectrum.css",
       "bytes": 5679,
       "sha256": "f681877a04f71a6a598d3e46e2f61c0b0ebde0746073cccc58b23bd926b58a5f"
     },
     {
       "path": "src/styles.css",
-      "bytes": 145511,
-      "sha256": "0920902ec7c253609ce816baafcb88a2969a733de0297411778835b2db3942b4"
+      "bytes": 145994,
+      "sha256": "72ace5e7c03f9bebe07391a1f8d6f7edb81f59e6aea00b8452e92f10d018d487"
     },
     {
       "path": "src/tool-launcher.cjs",
@@ -608,24 +663,39 @@
       "sha256": "ef8974261216f807db5c7f0995250c85736dcddf3b6cd909841bfef23e634c36"
     },
     {
+      "path": "src/usage-counter.cjs",
+      "bytes": 960,
+      "sha256": "569ca508d005d476547e0e70eb4a91bad6b57c55c8b761e882338ef865102373"
+    },
+    {
       "path": "src/vendor/MapRotation/LICENSE",
       "bytes": 34523,
       "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
     },
     {
+      "path": "src/vendor/MapRotation/MapBallot.cs",
+      "bytes": 897,
+      "sha256": "89a42785b808f2b8b5843bf6052b9c777e271123db47d460ed7f1ac3eaab2820"
+    },
+    {
       "path": "src/vendor/MapRotation/MapRotation.cs",
-      "bytes": 43319,
-      "sha256": "3e0dfcb18625dfb2ea56cd12746ec8f36797461354e2e86591069a39ee41c8b7"
+      "bytes": 45222,
+      "sha256": "e7d7b9644c9f178d116d5f18888dfc5a474ce19e8c55b41502775810e3c5c1f5"
     },
     {
       "path": "src/vendor/MapRotation/MapRotation.csproj",
       "bytes": 431,
-      "sha256": "7587db05e73fd2683a67aeee243d181fa1b7715f794a67c586a4632c93a1afc7"
+      "sha256": "e172a0d94521dddb30ce02b4b672c2033e5bd1c52aaf3b1fc9b0d953d3afe840"
     },
     {
       "path": "src/vendor/MapRotation/MapRotation.json",
       "bytes": 414,
       "sha256": "9ceb0bce4a005659d9703c8546484546879f79d5a5edf10c275f1470ff2a985c"
+    },
+    {
+      "path": "src/vendor/MapRotation/MapVoting.cs",
+      "bytes": 7782,
+      "sha256": "7a8b928d43e7b6f9c7533aa3799d5877d6b35e2aef7275c6fe46ec346e48865f"
     },
     {
       "path": "src/vendor/MapRotation/UPSTREAM.md",
@@ -654,18 +724,18 @@
     },
     {
       "path": "src/workbench-pages.js",
-      "bytes": 11171,
-      "sha256": "7cc30daf24ce07bcc6b1737ab232134b281a5325c71b3517537d753745a195b0"
+      "bytes": 11607,
+      "sha256": "c6b4204930a8fcbd89ea7d1ce09281ce3543066aef2699211337dc8324138f4e"
     },
     {
       "path": "src/workbench.css",
-      "bytes": 10702,
-      "sha256": "989ed81189c947dc2c9831b377832734e129985a91239abe7697eef5680958b2"
+      "bytes": 17115,
+      "sha256": "835a4f9cb712d601bf76fedbe43ea3418e1fe9118aaf50023978fdde085d70dd"
     },
     {
       "path": "src/workbench.js",
-      "bytes": 15326,
-      "sha256": "09caa31a107c21ecc39bde828a8f6340c6abed662d8239a4bdff473ce1f71135"
+      "bytes": 16016,
+      "sha256": "9af5774d6ef98837c495204df658b32dfd6b8065d0448f2789b78672fb5b7622"
     },
     {
       "path": "src/wukong-installer.cjs",
@@ -749,8 +819,13 @@
     },
     {
       "path": "assets/plugins/cs2-runtime-1.0.381-overlay.zip",
-      "bytes": 17592969,
-      "sha256": "666ea83ea14eedd39c512b89d359791f8c3eca5cfadd7a2ae77f504478bf1412"
+      "bytes": 18130363,
+      "sha256": "d1d915f04b02b61f7b366030efad79bff121af884f409e4794c1cb783e34a6e2"
+    },
+    {
+      "path": "assets/plugins/cs2-shared-runtime.zip",
+      "bytes": 67943286,
+      "sha256": "c399a013da2247af837a0be8798c68d6a174e941d348b94cde648cd4f4aadd38"
     },
     {
       "path": "assets/plugins/CSharpLoader-LICENSE.txt",
@@ -794,8 +869,8 @@
     },
     {
       "path": "assets/plugins/map-rotation/MapRotation.dll",
-      "bytes": 54272,
-      "sha256": "5ea3758c0076fd0d68a3e49d30cff9dd30fd844111beda997074bd15e4b19c32"
+      "bytes": 62976,
+      "sha256": "77a57926c7100607c994e797baad0b91bbb7d4c69524c39a3d9fb40ac8cd0c9a"
     },
     {
       "path": "assets/plugins/map-rotation/MapRotation.json",
@@ -908,6 +983,11 @@
       "sha256": "c8d846eb19ea317ea0ec87105a35a2386ffcb721b7d5cbe93f9a695981a028a9"
     },
     {
+      "path": "docs/先行版18安装检查.md",
+      "bytes": 1772,
+      "sha256": "b3ebe5cdb7bd61026bf8b63038fd60de71127fe42b695707cb6187107bdc9f44"
+    },
+    {
       "path": "docs/全页面炫彩交互动效开发记录-20261105.md",
       "bytes": 4253,
       "sha256": "7e93654feeb1c93e9ebd3384c0f649aae58588e833b78344cab4f7ca165131ed"
@@ -981,6 +1061,36 @@
       "path": "docs/首页内存验收-20261217.md",
       "bytes": 4005,
       "sha256": "848fe300ccf27fc9bf070517113f20bfc1ac42d0f2ea115d0325c44761755be6"
+    },
+    {
+      "path": "skills/cs2-workshop-tools/agents/openai.yaml",
+      "bytes": 302,
+      "sha256": "4b1cadf8f8a9f70d12a5ad6ff790cc20249c6320767abd36e0a7c27b3d0702be"
+    },
+    {
+      "path": "skills/cs2-workshop-tools/assets/example/index.html",
+      "bytes": 1038,
+      "sha256": "4791e812dba7520d32001777819454c63072d1271d9da889e3b51d277877ea3b"
+    },
+    {
+      "path": "skills/cs2-workshop-tools/assets/example/tool.json",
+      "bytes": 117,
+      "sha256": "e7fe56ced95b217f4c10040267c9e87ecb6afcf98b0c8c607ba1d3e21c91ad20"
+    },
+    {
+      "path": "skills/cs2-workshop-tools/scripts/schema.mjs",
+      "bytes": 2476,
+      "sha256": "05d3c9a105bb70644d6cec685a8dc5d593292d2a63940874a2b08f2ae87f7949"
+    },
+    {
+      "path": "skills/cs2-workshop-tools/scripts/workshop.mjs",
+      "bytes": 3286,
+      "sha256": "48fe509806ac0f1ae0aa9ebf44f91ea41fef553253046207ce19c2bb957f51f9"
+    },
+    {
+      "path": "skills/cs2-workshop-tools/SKILL.md",
+      "bytes": 4410,
+      "sha256": "fbead0ef1bdcc7ba7b08c8d603f0b0f78fd5952907c5dd66f0310319a605bd05"
     },
     {
       "path": "vendor/BiliDesk/.gitattributes",
@@ -3548,6 +3658,16 @@
       "sha256": "20861e157bf7421d28a65672e6c24a4b6969fbc6de66cf8a9c31533df78e6777"
     },
     {
+      "path": "tools/agent-bridge.test.cjs",
+      "bytes": 1869,
+      "sha256": "0697ccbb7b81177bec63d69f6edd6aabff2d81b98eb49fc1c93ef8a980530f5c"
+    },
+    {
+      "path": "tools/agent-skill-runtime.cjs",
+      "bytes": 5205,
+      "sha256": "55f9ac3707bac9bcc1ed4204e8313134768024932c9bd07348a81cfa07c18fd9"
+    },
+    {
       "path": "tools/airlight-runtime-check.cjs",
       "bytes": 21447,
       "sha256": "7e36d9ea5ceffe7c078f4f141b47c4f2229adfedc46eec7179d7bb3365fc7144"
@@ -3579,8 +3699,8 @@
     },
     {
       "path": "tools/build-direct-installer.cjs",
-      "bytes": 2885,
-      "sha256": "1659533b202347c3451b72bb539a2b0988d0ca3808107192c3e048b036ae98c8"
+      "bytes": 3300,
+      "sha256": "4a485386e5007ac6dcf9a0a6ad10d8f6510b3c2999dbeadc2bdc594befcb11a9"
     },
     {
       "path": "tools/build-glass.cjs",
@@ -3590,7 +3710,7 @@
     {
       "path": "tools/build-map-rotation.cjs",
       "bytes": 1736,
-      "sha256": "eb6a6f3a9e5843e7efbc381d1e5906adc7305c003666c6d1b2436bfaf18c3cd6"
+      "sha256": "7cb205f787455c177ec531657681cb6414b8ac81cdd1bc7c272e0f702251b252"
     },
     {
       "path": "tools/build-player-internal-test.cjs",
@@ -3603,9 +3723,14 @@
       "sha256": "f68f3c22798615e2926a84d7cb6162b6a6ca0b06428bd51363662b053130988c"
     },
     {
+      "path": "tools/bundle-workshop-skill.py",
+      "bytes": 1291,
+      "sha256": "70cee5bdff7bbf5bf3b952b72027bae0737d981a9a1b2a7b168541b62b953066"
+    },
+    {
       "path": "tools/check-resource-policy.cjs",
-      "bytes": 1938,
-      "sha256": "f2862060911f682acdc5b8a5168da62ab8914610649f44d606218357a3fc5b7e"
+      "bytes": 2508,
+      "sha256": "ea952129f451f6d981e77464378b53aa901f3a2286f19864cb9394e0d4dfecb9"
     },
     {
       "path": "tools/check-window-icon.ps1",
@@ -3629,8 +3754,13 @@
     },
     {
       "path": "tools/cs2-bots-upgrade.test.cjs",
-      "bytes": 7043,
-      "sha256": "846955b3a8bb7b33f8dcb507f1f3374f70524dc11690cb2a40773590b87cb874"
+      "bytes": 7118,
+      "sha256": "a04e7c695c17122fa7fabe8407dfcc8ef3cbaef7990eabb5c6b30c2c5efaa6c4"
+    },
+    {
+      "path": "tools/cs2-environment.test.cjs",
+      "bytes": 4346,
+      "sha256": "cb5f89cec9821ad26ac1bf74b0d78cdbd7748c0614aae4fe178bb4c6d8c91a02"
     },
     {
       "path": "tools/cs2-install-runtime-check.cjs",
@@ -3643,9 +3773,14 @@
       "sha256": "d7ca4d6e37465c266004c646ef202e787c6a322f971ed9126048cdf9b70083c5"
     },
     {
+      "path": "tools/cs2-originals.test.cjs",
+      "bytes": 1585,
+      "sha256": "72c0f1289fbe16592f7eaa0c669c9e41e38a392bfc4ecfc5b1b3698d720cd493"
+    },
+    {
       "path": "tools/cs2-transaction.test.cjs",
-      "bytes": 5346,
-      "sha256": "1098facb2aff6e2b10408cf82b1b85ec5617f48ae86f8b155d66b34b14fdce65"
+      "bytes": 5411,
+      "sha256": "724c002d341a018c3076ee991686a1b41f8f81c68f0b95bcb5d511e56fee4754"
     },
     {
       "path": "tools/cs2-uninstall-runtime-check.cjs",
@@ -3659,8 +3794,8 @@
     },
     {
       "path": "tools/demo-coexist.test.cjs",
-      "bytes": 9256,
-      "sha256": "7f45ee1997a67d6620cef72f7258b53ac6de84dd7a0cfb6bc59e4101645aa694"
+      "bytes": 9909,
+      "sha256": "0ab85a8748a2ef247a8f0509cce2db457e03d43a8818e753095067a5f83c9b8b"
     },
     {
       "path": "tools/demo-gui.test.cjs",
@@ -3674,8 +3809,8 @@
     },
     {
       "path": "tools/direct-installer.nsi",
-      "bytes": 3212,
-      "sha256": "ea27a12aef6cf70895fd2583abceeb1b1d732e6dcc23055fe7d767fdcc1dcdae"
+      "bytes": 4933,
+      "sha256": "1577e320845dd86606ba9622c64ffd2a3772c7a6f2a33646ea8fa4ab374d93b4"
     },
     {
       "path": "tools/icon-probe.cjs",
@@ -3693,9 +3828,14 @@
       "sha256": "7b34fba5d8933578d281f81f25d835f40199c0254f889f7830eb5d07a8ec1787"
     },
     {
+      "path": "tools/InstallerGuard.cs",
+      "bytes": 2978,
+      "sha256": "3e369d19a641f8cf8b171c2b875add6a13732705e72444321b5b094f9d545057"
+    },
+    {
       "path": "tools/inventory-coexist.test.cjs",
-      "bytes": 9904,
-      "sha256": "077fec6bd5c52222e36d63cd1b6b9f898545af1cd57d78b9e35411c56b53c6c2"
+      "bytes": 9932,
+      "sha256": "a3d9917558286d8a5097ecae08c065375e33a1c02d2dc1a2e29cf856c56ea919"
     },
     {
       "path": "tools/inventory-runtime-check.cjs",
@@ -3709,8 +3849,8 @@
     },
     {
       "path": "tools/map-rotation.test.cjs",
-      "bytes": 8548,
-      "sha256": "43d781eb7a35d430a131ed2e27facb2e45abb341e3b8720043519e02e74407a7"
+      "bytes": 9543,
+      "sha256": "898fab2449a162071423d2724fd73a0437fc22bba24375f9006652f1fe42c259"
     },
     {
       "path": "tools/milestone-hooks.test.cjs",
@@ -3764,8 +3904,8 @@
     },
     {
       "path": "tools/prepare-demo.cjs",
-      "bytes": 6113,
-      "sha256": "15eac0f476cddf7896e478768295217e63b383476cecec179b444d13f4720dfa"
+      "bytes": 6495,
+      "sha256": "ee028373187f853c9db44a3c3daba3dc985b85dda5a87b88ef0686031271d3a0"
     },
     {
       "path": "tools/prepare-inventory.cjs",
@@ -3774,8 +3914,8 @@
     },
     {
       "path": "tools/prepare-open-source.cjs",
-      "bytes": 7475,
-      "sha256": "6f509393710c17cc885b1df569d1c4cb11287dd5df6d31a1d383892e17f58496"
+      "bytes": 7761,
+      "sha256": "1e388fa605297aa0797a3088f7fc89cebd5753590722e99da051d36f3dd91070"
     },
     {
       "path": "tools/prepare-xcmusic.cjs",
@@ -3824,8 +3964,8 @@
     },
     {
       "path": "tools/renderer-smoke.cjs",
-      "bytes": 11167,
-      "sha256": "dda14a3fc8cc6acbd36e982ffef07aef8a4e36db6b783023fd0f629f9afd8090"
+      "bytes": 11018,
+      "sha256": "494ad01815f7c8d6e6a2c7badb99a611c33d6d2222e586f18431be1397288392"
     },
     {
       "path": "tools/resource-policy-preview.cjs",
@@ -3839,8 +3979,8 @@
     },
     {
       "path": "tools/resource-tabs-runtime.cjs",
-      "bytes": 12822,
-      "sha256": "cab9d0a55b4fb4537c58f9446c18884ffa0a152109903e9696cc3629f1aed41a"
+      "bytes": 12658,
+      "sha256": "123f9991cc0b95cfad2308b506a4052b9fc7410bce7669d1a5c110b88200a3d2"
     },
     {
       "path": "tools/search-intent.test.cjs",
@@ -3863,9 +4003,19 @@
       "sha256": "f2076e0ea1cc19f1528f7ef5417153941a7578e9badaf159d977fee398922f1f"
     },
     {
+      "path": "tools/skill-center-runtime.cjs",
+      "bytes": 6340,
+      "sha256": "f842f43b66016dfa1f68b2f16e18e82859528cc23f6c53617ecf0a1da2a63489"
+    },
+    {
       "path": "tools/spectrum-runtime-check.cjs",
       "bytes": 12820,
       "sha256": "531ec2226cecb41fd9ac364df9dc706ddfe8150b217e6037311861d04885b0dc"
+    },
+    {
+      "path": "tools/sponsor-runtime.cjs",
+      "bytes": 5050,
+      "sha256": "8f6a850e5a78d6253026699191ccce3d973b7f549637b599319237ab586f7813"
     },
     {
       "path": "tools/startup-login-runtime.cjs",

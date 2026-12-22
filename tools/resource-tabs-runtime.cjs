@@ -48,8 +48,6 @@ async function run() {
     for (const [id,selector,url] of [
       ['bilidesk','[data-bili="download"]',share],
       ['xcmusic','[data-xcm="download"]',resources.xcmusic.quarkUrl],
-      ['cs2-inventory','#inventoryRuntimeDownload',resources['cs2-runtime'].quarkUrl],
-      ['cs2-demo','#demoRuntimeDownload',resources['cs2-runtime'].quarkUrl],
       ['cs2-bots','#downloadCs2Package','https://github.com/ed0ard/CS2-Bot-Improver/releases/tag/v1.4.10'],
     ]) {
       await route(id);

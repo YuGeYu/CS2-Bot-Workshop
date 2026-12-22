@@ -135,3 +135,18 @@ test('renderer map labels and order match the plugin config catalog', async () =
   }
   assert.deepEqual(maps.get('rush_001').modes, ['rush']);
 });
+
+test('map strategy survives update and invalid input leaves the player config untouched', async t => {
+  const { base, root } = await fixture();
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const config = path.join(root, manifest.files.find(file => file.path.endsWith('.json')).path);
+  const maps = defaultMaps.slice(0, 5);
+  await installMapRotation({ root, enabled: true, strategy: 'banpick', maps });
+  await installMapRotation({ root, enabled: true, maps });
+  const before = await fs.readFile(config, 'utf8');
+  assert.deepEqual(JSON.parse(before), { enabled: true, strategy: 'banpick', maps });
+  await assert.rejects(setMapRotationEnabled({ root, enabled: false, strategy: 'invalid' }), /选图模式无效/);
+  assert.equal(await fs.readFile(config, 'utf8'), before);
+  await setMapRotationEnabled({ root, enabled: true, strategy: 'rotation' });
+  assert.deepEqual(JSON.parse(await fs.readFile(config, 'utf8')), { enabled: true, strategy: 'rotation', maps });
+});

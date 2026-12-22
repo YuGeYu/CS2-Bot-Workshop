@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<style>body{background:#101923;color:#eef5ff;font:18px system-ui}main{margin:8vh auto;max-width:520px;padding:32px;border:1px solid #31485a;border-radius:20px}label{display:inline-block;padding:12px}button{background:#fbc456;padding:12px 24px;border:0;border-radius:8px;font:inherit;cursor:pointer}output{display:block;font-size:26px;margin:24px 0}</style>
+<main><small>CS2 · 人机训练</small><h1>下一局去哪？</h1>
+<label><input type="checkbox" checked>沙漠灰</label>
+<label><input type="checkbox" checked>荒漠迷城</label>
+<label><input type="checkbox" checked>炼狱小镇</label>
+<output aria-live="polite">勾选候选地图</output><button>抽取地图</button></main>
+<script>
+document.querySelector('button').onclick=()=>{
+ const pool=[...document.querySelectorAll('input:checked')];
+ document.querySelector('output').textContent=pool.length?pool[Math.floor(Math.random()*pool.length)].parentElement.textContent:'至少选一张地图';
+};
+</script></html>

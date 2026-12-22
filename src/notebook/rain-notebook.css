@@ -6,22 +6,22 @@
   max-width: none;
   padding: clamp(14px, 3vw, 34px);
   color: var(--ink);
-  scrollbar-color: var(--liquid-rim) transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 #notebookMount { max-width: 1440px; margin-inline: auto; }
 #notebookPage :is(.notebook, dialog) {
   --note-ink: var(--ink);
   --note-muted: var(--muted);
-  --note-line: var(--liquid-rim);
-  --note-paper: var(--liquid-label);
-  --note-ground: var(--liquid-solids);
+  --note-line: var(--line);
+  --note-paper: var(--surface);
+  --note-ground: var(--surface-2);
   --note-green: var(--blue);
-  --note-green-soft: color-mix(in srgb, var(--blue) 15%, var(--liquid-solids));
+  --note-green-soft: color-mix(in srgb, var(--blue) 15%, var(--surface-2));
   --note-gold: var(--gold);
-  --note-gold-soft: color-mix(in srgb, var(--gold) 12%, var(--liquid-solids));
+  --note-gold-soft: color-mix(in srgb, var(--gold) 12%, var(--surface-2));
   --note-red: var(--danger);
-  --note-shadow: var(--liquid-edge), 0 12px 32px var(--liquid-shadow);
+  --note-shadow: var(--shadow);
   --note-serif: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
   color: var(--note-ink);
 }
@@ -44,14 +44,14 @@
 }
 
 #notebookPage .notebook-desk-mark {
-  border-color: var(--liquid-rim);
-  background: var(--liquid-label);
-  box-shadow: var(--liquid-edge);
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--note-shadow);
 }
 
 #notebookPage .notebook-workspace .footer-btn,
 #notebookPage .notebook-confirm [value="confirm"] {
-  border-color: var(--liquid-rim);
+  border-color: var(--line);
   background: var(--air-primary);
   color: var(--air-on-primary);
 }
@@ -65,9 +65,9 @@
 #notebookPage .notebook-workspace .notebook-workspace-bar { top: 0; }
 #notebookPage .notebook-workspace :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
 #notebookPage .notebook-workspace :is(input, select, textarea) { color: var(--ink); }
-#notebookPage select option { color: var(--ink); background: var(--liquid-solids); }
+#notebookPage select option { color: var(--ink); background: var(--surface-2); }
 #notebookPage :is(.notebook-workspace, .notebook-confirm) :is(button, input, select, textarea):focus-visible {
-  outline: 2px solid var(--liquid-focus);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -80,19 +80,19 @@
 #notebookPage .notebook-confirm {
   width: min(420px, calc(100% - 32px));
   padding: 24px;
-  border: 1px solid var(--liquid-rim);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: var(--liquid-dialog);
+  background: var(--surface);
   box-shadow: var(--note-shadow);
 }
 
-#notebookPage dialog::backdrop { background: var(--liquid-scrim); }
+#notebookPage dialog::backdrop { background: rgba(8, 12, 20, .58); }
 #notebookPage .notebook-confirm p { margin-block: 12px 20px; line-height: 1.7; }
 #notebookPage .notebook-confirm form > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 #notebookPage .notebook-confirm button {
   min-height: 40px;
   padding-inline: 14px;
-  border: 1px solid var(--liquid-rim);
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--note-ground);
   color: var(--note-ink);
@@ -111,7 +111,7 @@
 
 @media (prefers-contrast: more) {
   :root:root #notebookPage [data-liquid-surface] {
-    --liquid-fill: var(--liquid-solids);
+    --liquid-fill: var(--surface-2);
     --liquid-luster: linear-gradient(transparent, transparent);
   }
 }

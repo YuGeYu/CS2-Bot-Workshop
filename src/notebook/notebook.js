@@ -484,7 +484,12 @@ export async function mountNotebookPane(root, options = {}) {
     root.querySelectorAll('[data-note-delete]').forEach(button => button.addEventListener('click', async () => {
       const note = getCachedNote(button.dataset.noteDelete);
       if (!note || !await confirmNotebook(`删除「${String(note.title || '').trim() || '无标题'}」？`)) return;
-      try { await api(`/api/notebook/notes/${encodeURIComponent(note.id)}`, { method: 'DELETE' }); selectedIds.delete(note.id); await reloadList(); }
+      try {
+        await api(`/api/notebook/notes/${encodeURIComponent(note.id)}`, { method: 'DELETE' });
+        options.onDeleted?.([note.id]);
+        selectedIds.delete(note.id);
+        await reloadList();
+      }
       catch (error) { toast(error.message, 'error'); }
     }));
     root.querySelectorAll('[data-bulk-group]').forEach(button => button.addEventListener('click', () => {
@@ -502,7 +507,13 @@ export async function mountNotebookPane(root, options = {}) {
     });
     root.querySelector('[data-bulk-delete]')?.addEventListener('click', async () => {
       if (!await confirmNotebook(`删除已选的 ${selectedIds.size} 篇笔记？此操作无法撤销。`)) return;
-      try { await api('/api/notebook/bulk', { method: 'POST', body: JSON.stringify({ action: 'delete', ids: [...selectedIds] }) }); selectedIds.clear(); await reloadList(); }
+      const ids = [...selectedIds];
+      try {
+        await api('/api/notebook/bulk', { method: 'POST', body: JSON.stringify({ action: 'delete', ids }) });
+        options.onDeleted?.(ids);
+        selectedIds.clear();
+        await reloadList();
+      }
       catch (error) { toast(error.message, 'error'); }
     });
     root.querySelector('[data-bulk-clear]')?.addEventListener('click', () => { selectedIds.clear(); renderList(); });

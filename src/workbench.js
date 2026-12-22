@@ -117,7 +117,7 @@ function render(){
  const label=document.createElement('h3');label.textContent=title;list.append(label);
  for(const t of items){
  const b=btn('',()=>launch(t),'wbTool');
- const symbol=({'fold-helper':'fold','cs2-bots':'bots','cs2-inventory':'skin','cs2-map-rotation':'map','player-letters':'mail',notebook:'note','profile-page':'user'})[t.id]|| (t.source==='local'?'local':t.source==='community'?'mail':t.kind==='website'?'web':'tool');
+ const symbol=({'fold-helper':'fold','cs2-bots':'bots','cs2-inventory':'skin','cs2-map-rotation':'map','workshop-skill':'local','player-letters':'mail',notebook:'note','profile-page':'user'})[t.id]|| (t.source==='local'?'local':t.source==='community'?'mail':t.kind==='website'?'web':'tool');
  b.innerHTML=`<i data-tone="${all.indexOf(t)%5}">${icon(symbol)}</i><span><strong></strong><small></small></span>${pins.includes(t.id)?icon('pin'):''}`;
  b.querySelector('strong').textContent=t.name;b.title=t.name;
  b.querySelector('small').textContent=t.summary||t.owner||'本地工具';
@@ -209,6 +209,17 @@ export function enterWorkbench(options){
  listenForActivity();
  desk.onDesk(async event=>{
  try{
+ if(event.type==='agent-install'&&!pane){
+   const {id,user,content}=event;
+   try{
+     if(!model||!user||ctx.state.username!==user||key!=='workshop:v1:'+user)throw Error('请先登录并进入工坊。');
+     if(model.extra.some(t=>t.id===id))throw Error('已添加该工具。');
+     model.extra.push({id,source:'local',name:content.name,summary:content.description,content});
+     try{localStorage.setItem(key,JSON.stringify(model))}catch(e){model.extra.pop();throw e}
+   }catch(e){desk.agentInstalled(id,e.message);return}
+   desk.agentInstalled(id,'');
+   folded=false;$('#wbSearch').value='';render();ctx.toast('已添加本地工具：'+content.name);
+ }
  if(event.type==='prefs'){
    const changed=ctx.state.preferences.theme!==event.prefs.theme||ctx.state.preferences.lightweight!==event.prefs.lightweight;
    Object.assign(ctx.state.preferences,event.prefs);if(changed)ctx.theme(event.prefs.theme)

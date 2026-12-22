@@ -14,16 +14,22 @@ function check() {
     const local = path.join(root, resource.localPath);
     if (fs.existsSync(local) && (fs.statSync(local).size !== resource.bytes || require('node:crypto').createHash('sha256').update(fs.readFileSync(local)).digest('hex') !== resource.sha256)) throw new Error('本地资源已改变，请重新上传并更新夸克资源清单：' + resource.localPath);
   }
+  const bundled = 'assets/plugins/cs2-shared-runtime.zip';
+  const overlay = require('../src/runtime-overlay-manifest.json');
+  for(const [name,manifest] of [[bundled,require('../src/shared-runtime-manifest.json')],['assets/plugins/'+overlay.archiveName,overlay]]){
+    if(excluded.has(name)||registered.has(name)||require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')!==manifest.archiveSha256)
+      throw Error('内置运行库缺失、被排除或校验失败：'+name);
+  }
   function walk(dir) {
     for (const item of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
       const file = dir + '/' + item.name;
       if (item.isSymbolicLink()) throw new Error('打包资源不允许链接：' + file);
       if (item.isDirectory()) walk(file);
-      else if (fs.statSync(path.join(root, file)).size > limit && (!registered.has(file) || !excluded.has(file))) throw new Error('超过 50 MB 的资源不能随安装包附带：' + file);
+      else if (file !== bundled && fs.statSync(path.join(root, file)).size > limit && (!registered.has(file) || !excluded.has(file))) throw new Error('超过 50 MB 的资源不能随安装包附带：' + file);
     }
   }
   walk('src'); walk('assets');
-  console.log('PASS: 50 MB 资源规范，3 个大资源使用夸克分享且排除打包。');
+  console.log('PASS: 50 MB 资源规范，仅豁免已校验的内置共享运行库，其他大资源仍排除。');
 }
 module.exports = check;
 if (require.main === module) check();

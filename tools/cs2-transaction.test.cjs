@@ -46,7 +46,7 @@ test('uninstall restores gameinfo and every Steam game-mode config after removin
   assert.equal(await fs.readFile(path.join(root, recovery, 'cfg/gamemode_competitive.cfg'), 'utf8'), 'official:cfg/gamemode_competitive.cfg');
   assert.ok(await fs.stat(path.join(root, recovery, '.rain-alley-bot-originals')));
 }));
-test('copy failure restores overwritten files and removed plugins', () => fixture(async (root, extract) => {
+test('copy failure restores overwritten files and preserves unrelated plugins', () => fixture(async (root, extract) => {
   const io = { ...fs, copyFile: async (source, destination) => { if (source.endsWith('gameinfo.gi')) { await fs.writeFile(destination, 'partial'); throw new Error('injected disk failure'); } return fs.copyFile(source, destination); } };
   await assert.rejects(installOfficialPayload({ root, archive: 'fixture', keepBackup: false, io, extract }), /已恢复原文件/);
   assert.equal(await fs.readFile(path.join(root, 'gameinfo.gi'), 'utf8'), 'original-gameinfo');
@@ -54,9 +54,9 @@ test('copy failure restores overwritten files and removed plugins', () => fixtur
   assert.equal((await fs.readdir(root)).some(name => name.startsWith('.rain-alley-')), false);
 }));
 test('rollback failure preserves original data even when backup was declined', () => fixture(async (root, extract) => {
-  const io = { ...fs, copyFile: async () => { throw new Error('injected copy failure'); }, rename: async (source, target) => { if (source.includes('.rain-alley-rollback-')) throw new Error('injected restore failure'); return fs.rename(source, target); } };
+  const io = { ...fs, copyFile: async (a,b) => { if (a.endsWith('gameinfo.gi')) throw new Error('injected copy failure'); return fs.copyFile(a,b); }, rename: async (source, target) => { if (source.includes('.rain-alley-rollback-')) throw new Error('injected restore failure'); return fs.rename(source, target); } };
   await assert.rejects(installOfficialPayload({ root, archive: 'fixture', keepBackup: false, io, extract }), /恢复记录已保留/);
   const backup = (await fs.readdir(root)).find(name => name.startsWith('.rain-alley-rollback-'));
-  assert.ok(backup); assert.equal(await fs.readFile(path.join(root, backup, 'addons/old/mine.txt'), 'utf8'), 'original-plugin');
+  assert.ok(backup); assert.equal(await fs.readFile(path.join(root, backup, 'gameinfo.gi'), 'utf8'), 'original-gameinfo');
   assert.equal(JSON.parse(await fs.readFile(path.join(root, backup, 'rain-alley-transaction.json'), 'utf8')).phase, 'recovery-needed');
 }));
